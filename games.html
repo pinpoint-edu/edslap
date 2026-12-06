@@ -1302,11 +1302,6 @@
       // Clean StrongdogXP / GAMES nested container to embedded game
       url = normalizeGameUrl(url);
 
-      // Proxy TGLSC games through our own proxy (no cloudflare workers)
-      if (category === 'TGLSC' || url.includes('glseries.net')) {
-        url = `/api/web?mode=browse&embed=1&url=${encodeURIComponent(url)}`;
-      }
-
       currentGameUrl = url;
       currentGameTitle = title;
 
