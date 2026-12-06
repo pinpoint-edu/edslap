@@ -1575,7 +1575,7 @@
             try { initDockAndBackgroundMusic(); } catch (_) {}
         });
 
-        if (isSignedIn && localStorage.getItem('12am_sidebar_collapsed') === 'true') {
+        if (localStorage.getItem('12am_sidebar_collapsed') === 'true') {
             document.body.classList.add('sidebar-collapsed');
         } else {
             document.body.classList.remove('sidebar-collapsed', 'sidebar-peek-open');
