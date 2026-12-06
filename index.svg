@@ -101,6 +101,9 @@
                     sub = path;
                   }
 
+                  if (sub.indexOf('/api/music-api') === 0 || sub.indexOf('/music-api/') === 0) {
+                    return 'https://yolk-music.vercel.app' + sub + a.search;
+                  }
                   if (sub.indexOf('/textbooks/ruffle/') === 0) {
                     return (CDN_ORIGIN || BASE_URL.origin) + '/npm/@ruffle-rs/ruffle@nightly/' + sub.slice('/textbooks/ruffle/'.length) + a.search;
                   }
