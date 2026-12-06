@@ -1,0 +1,331 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" style="position:fixed;inset:0;width:100vw;height:100vh;display:block;background:#040404;">
+  <title>edslap</title>
+  <foreignObject x="0" y="0" width="100%" height="100%">
+    <html xmlns="http://www.w3.org/1999/xhtml" lang="en" style="margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#040404;">
+      <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>edslap</title>
+        <style>/*<![CDATA[*/
+          html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background: #040404;
+            overflow: hidden;
+          }
+          #app {
+            border: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            background: #040404;
+          }
+        /*]]>*/</style>
+      </head>
+      <body>
+        <iframe id="app" allow="fullscreen; autoplay; clipboard-read; clipboard-write; gamepad; microphone; camera; encrypted-media; web-share"></iframe>
+        <script>//<![CDATA[
+          (function () {
+            var selfUrl = new URL(location.href);
+            var base = selfUrl.origin + selfUrl.pathname.slice(0, selfUrl.pathname.lastIndexOf('/') + 1);
+            var isJsDelivr = /(^|\.)jsdelivr\.net$/i.test(selfUrl.host);
+            var cfg = {
+              siteUrl: 'https://twelveam.broshan.com.np',
+              base: base,
+              entry: 'dashboard.html',
+              cdnOrigin: isJsDelivr ? selfUrl.origin : null,
+              selfHost: selfUrl.host
+            };
+
+            // ============ Runs INSIDE each page iframe, before the page's own scripts ============
+            function frameShim(cfg) {
+              var BASE = cfg.base;
+              var BASE_URL = new URL(BASE);
+              var ROOT = BASE_URL.pathname;
+              var CDN_ORIGIN = cfg.cdnOrigin;
+              var SELF_HOST = cfg.selfHost;
+              var JSDELIVR_HOST_RE = /^[a-z0-9-]+\.jsdelivr\.net$/i;
+              var JSDELIVR_URL_RE = /https?:\/\/[a-z0-9-]+\.jsdelivr\.net(?=\/)/gi;
+              var API = ['/api/', '/music-api/', '/tglsc-proxy/', '/assets/', '/textbooks/', '/share'];
+              window.__GAS_LAUNCHER__ = true;
+
+              function rewriteCdnStr(str) {
+                if (!CDN_ORIGIN || typeof str !== 'string') return str;
+                return str.replace(JSDELIVR_URL_RE, CDN_ORIGIN);
+              }
+
+              // Fallback storage if partitioned/blocked
+              ['localStorage', 'sessionStorage'].forEach(function (name) {
+                try {
+                  window[name].getItem('__t');
+                } catch (e) {
+                  var mem = {};
+                  var fake = {
+                    getItem: function (k) { return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null; },
+                    setItem: function (k, v) { mem[k] = String(v); },
+                    removeItem: function (k) { delete mem[k]; },
+                    clear: function () { mem = {}; },
+                    key: function (i) { return Object.keys(mem)[i] || null; },
+                    get length() { return Object.keys(mem).length; }
+                  };
+                  try { Object.defineProperty(window, name, { configurable: true, get: function () { return fake; } }); } catch (e2) {}
+                }
+              });
+
+              function isSameSubdomainOrCdn(host) {
+                if (host === SELF_HOST) return true;
+                if (CDN_ORIGIN && JSDELIVR_HOST_RE.test(host)) return true;
+                return false;
+              }
+
+              // Map any URL the page builds -> current jsDelivr subdomain (or API backend)
+              function fix(u) {
+                try {
+                  var raw = String(u);
+                  if (!raw || /^(data|blob|javascript|mailto|tel|about):/i.test(raw) || raw.charAt(0) === '#') {
+                    return raw;
+                  }
+                  var a = new URL(raw, document.baseURI || BASE);
+                  if (!isSameSubdomainOrCdn(a.host)) return raw;
+
+                  var path = a.pathname;
+                  var sub;
+                  if (path.indexOf(ROOT) === 0) {
+                    sub = '/' + path.slice(ROOT.length);
+                  } else if (path.indexOf('/gh/') === 0 || path.indexOf('/npm/') === 0 || path.indexOf('/combine/') === 0) {
+                    // External jsDelivr package/repo: force it onto the current subdomain
+                    return (CDN_ORIGIN || a.origin) + path + a.search + a.hash;
+                  } else {
+                    sub = path;
+                  }
+
+                  for (var i = 0; i < API.length; i++) {
+                    if (sub.indexOf(API[i]) === 0) return cfg.siteUrl + sub + a.search;
+                  }
+                  return BASE + sub.slice(1) + a.search + a.hash;
+                } catch (e) {
+                  return String(u);
+                }
+              }
+              window.__gasFix = fix;
+
+              var _fetch = window.fetch;
+              window.fetch = function (input, init) {
+                try {
+                  if (typeof input === 'string' || input instanceof URL) return _fetch.call(this, fix(input), init);
+                  if (input && input.url) {
+                    var fixed = fix(input.url);
+                    if (fixed !== input.url) return _fetch.call(this, new Request(fixed, input), init);
+                  }
+                } catch (e) {}
+                return _fetch.call(this, input, init);
+              };
+
+              var _open = XMLHttpRequest.prototype.open;
+              XMLHttpRequest.prototype.open = function (m, u) {
+                var args = Array.prototype.slice.call(arguments);
+                args[1] = fix(u);
+                return _open.apply(this, args);
+              };
+
+              if (navigator.sendBeacon) {
+                var _sb = navigator.sendBeacon.bind(navigator);
+                navigator.sendBeacon = function (u, d) { return _sb(fix(u), d); };
+              }
+              if (window.EventSource) {
+                var _ES = window.EventSource;
+                window.EventSource = function (u, o) { return new _ES(fix(u), o); };
+              }
+
+              function patchProp(proto, prop) {
+                var d = Object.getOwnPropertyDescriptor(proto, prop);
+                if (!d || !d.set) return;
+                Object.defineProperty(proto, prop, {
+                  configurable: true,
+                  enumerable: d.enumerable,
+                  get: d.get,
+                  set: function (v) { d.set.call(this, fix(v)); }
+                });
+              }
+              [
+                [HTMLImageElement, 'src'],
+                [HTMLScriptElement, 'src'],
+                [HTMLMediaElement, 'src'],
+                [HTMLSourceElement, 'src'],
+                [HTMLEmbedElement, 'src'],
+                [HTMLLinkElement, 'href'],
+                [HTMLIFrameElement, 'src']
+              ].forEach(function (p) { patchProp(p[0].prototype, p[1]); });
+
+              var _sa = Element.prototype.setAttribute;
+              Element.prototype.setAttribute = function (n, v) {
+                if ((n === 'src' || n === 'href' || n === 'poster') && !(this instanceof HTMLAnchorElement)) {
+                  v = fix(v);
+                }
+                return _sa.call(this, n, v);
+              };
+
+              // Rewrite hardcoded cdn.jsdelivr.net URLs inside dynamically inserted HTML (e.g. game cards)
+              if (CDN_ORIGIN) {
+                var innerDesc = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+                if (innerDesc && innerDesc.set) {
+                  Object.defineProperty(Element.prototype, 'innerHTML', {
+                    configurable: true,
+                    enumerable: innerDesc.enumerable,
+                    get: innerDesc.get,
+                    set: function (v) { innerDesc.set.call(this, rewriteCdnStr(v)); }
+                  });
+                }
+                var _iah = Element.prototype.insertAdjacentHTML;
+                if (_iah) {
+                  Element.prototype.insertAdjacentHTML = function (pos, html) {
+                    return _iah.call(this, pos, rewriteCdnStr(html));
+                  };
+                }
+              }
+
+              // ---- Navigation: hand every page change to the SVG shell ----
+              function go(u) { parent.__gasLoad(fix(new URL(String(u), document.baseURI || BASE).href)); }
+              window.__gasNavigate = go;
+
+              function isAppUrl(abs) {
+                try {
+                  var a = new URL(abs);
+                  return isSameSubdomainOrCdn(a.host) && (a.pathname.indexOf(ROOT) === 0 || (a.pathname.indexOf('/gh/') !== 0 && a.pathname.indexOf('/npm/') !== 0));
+                } catch (e) {
+                  return false;
+                }
+              }
+
+              document.addEventListener('click', function (e) {
+                var a = e.target && e.target.closest && e.target.closest('a[href]');
+                if (!a || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey) return;
+                var h = a.getAttribute('href');
+                if (!h || h.charAt(0) === '#' || /^(javascript|mailto|tel|blob|data):/i.test(h)) return;
+                if (a.target && a.target !== '_self') return;
+                var abs;
+                try { abs = new URL(h, document.baseURI || BASE).href; } catch (er) { return; }
+                if (!isAppUrl(abs)) return;
+                e.preventDefault();
+                go(abs);
+              }, true);
+
+              if (window.navigation && navigation.addEventListener) {
+                navigation.addEventListener('navigate', function (e) {
+                  if (e.hashChange || e.downloadRequest || !e.cancelable) return;
+                  var dest = e.destination && e.destination.url;
+                  if (!dest) return;
+                  if (e.navigationType === 'reload') { e.preventDefault(); parent.__gasReload(); return; }
+                  if (/^(about:|blob:|data:|javascript:)/i.test(dest)) return;
+                  if (!isAppUrl(dest)) return;
+                  e.preventDefault();
+                  go(dest);
+                });
+              }
+            }
+
+            // ============ Runs in the SVG shell. One iframe per page. ============
+            var frame = document.getElementById('app');
+            var svgTitle = document.querySelector('svg > title');
+            var current = null;
+            var JSDELIVR_URL_RE = /https?:\/\/[a-z0-9-]+\.jsdelivr\.net(?=\/)/gi;
+
+            function pageUrl(u) {
+              var a;
+              try { a = new URL(u, current || cfg.base); } catch (e) { return null; }
+              if (cfg.cdnOrigin && /^[a-z0-9-]+\.jsdelivr\.net$/i.test(a.host)) {
+                a = new URL(cfg.cdnOrigin + a.pathname + a.search + a.hash);
+              }
+              if (a.href.indexOf(cfg.base) !== 0) return null;
+              var p = a.pathname;
+              var last = p.split('/').pop();
+              if (/\/$/.test(p)) p += cfg.entry;
+              else if (!/\.[a-z0-9]+$/i.test(last)) p += '.html';
+              else if (!/\.html?$/i.test(last)) return null;
+              if (/\/(?:index|authentication|proxy|legal|404)\.html$/i.test(p)) {
+                p = p.replace(/[^/]+$/, cfg.entry);
+              }
+              a.pathname = p;
+              return a;
+            }
+
+            function build(html, a) {
+              if (cfg.cdnOrigin) {
+                html = html.replace(JSDELIVR_URL_RE, cfg.cdnOrigin);
+              }
+              var dir = a.href.slice(0, a.href.lastIndexOf('/') + 1);
+              var inject = '<base href="' + dir + '"><script>(' + frameShim.toString() + ')(' + JSON.stringify(cfg) + ')<\/script>';
+              return /<head[^>]*>/i.test(html)
+                ? html.replace(/<head[^>]*>/i, function (m) { return m + inject; })
+                : inject + html;
+            }
+
+            function showError(msg) {
+              frame.srcdoc =
+                '<body style="background:#040404;color:#e8eaf0;font-family:system-ui;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;text-align:center">' +
+                '<div><h3>Couldn\'t load page</h3><p style="opacity:.6">' + String(msg || 'Unknown error') + '</p>' +
+                '<button onclick="parent.__gasReload()" style="padding:10px 18px;border-radius:10px;border:0;background:#ff8800;color:#fff;cursor:pointer">Retry</button></div></body>';
+            }
+
+            function syncHash(a) {
+              try {
+                var rel = a.href.slice(cfg.base.length);
+                var nextHash = (rel === cfg.entry) ? '' : '#' + rel;
+                if (location.hash !== nextHash) {
+                  history.replaceState(null, '', selfUrl.pathname + selfUrl.search + nextHash);
+                }
+              } catch (e) {}
+            }
+
+            window.__gasLoad = function (u) {
+              var a = pageUrl(u);
+              if (!a) { window.open(u, '_blank'); return; }
+              current = a.href;
+              syncHash(a);
+              fetch(a.href)
+                .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+                .then(function (html) { frame.srcdoc = build(html, a); })
+                .catch(function (e) { showError(e.message); });
+            };
+
+            window.__gasReload = function () {
+              if (current) window.__gasLoad(current);
+            };
+
+            // Keep SVG tab title in sync with active page
+            setInterval(function () {
+              try {
+                var t = frame.contentDocument && frame.contentDocument.title;
+                if (t) {
+                  if (svgTitle && svgTitle.textContent !== t) svgTitle.textContent = t;
+                  if (document.title !== t) document.title = t;
+                }
+              } catch (e) {}
+            }, 800);
+
+            if (window.navigation && navigation.addEventListener) {
+              navigation.addEventListener('navigate', function (e) {
+                if (e.hashChange || !e.cancelable || e.downloadRequest) return;
+                var dest = e.destination && e.destination.url;
+                if (!dest || /^(about:|blob:|data:|javascript:)/i.test(dest)) return;
+                if (pageUrl(dest)) { e.preventDefault(); window.__gasLoad(dest); }
+              });
+            }
+
+            window.addEventListener('hashchange', function () {
+              var h = location.hash ? location.hash.slice(1) : cfg.entry;
+              var target = pageUrl(cfg.base + h);
+              if (target && target.href !== current) window.__gasLoad(target.href);
+            });
+
+            var initial = location.hash ? location.hash.slice(1) : cfg.entry;
+            window.__gasLoad(cfg.base + initial);
+          })();
+        //]]></script>
+      </body>
+    </html>
+  </foreignObject>
+</svg>

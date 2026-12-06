@@ -1,0 +1,1352 @@
+@import url("https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css");
+@import url("https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200");
+
+/* 12AM Base Navigation & Global V6 Styling */
+
+:root {
+  --bg-page: var(--bg-primary, #060608);
+  --bg-card: var(--bg-secondary, #0c0c10);
+  --text-main: var(--text-primary, #ffffff);
+  --text-muted: var(--text-secondary, #c8c8d4);
+  --accent-color: var(--accent-primary, #f59e0b);
+  --accent-glow: var(--accent-secondary, rgba(245, 158, 11, 0.45));
+  --border-main: var(--border-primary, #1c1c24);
+  --border-faint: var(--border-secondary, rgba(245, 158, 11, 0.12));
+  --btn-bg: var(--button-bg, rgba(245, 158, 11, 0.14));
+  --btn-text: var(--button-text, #f59e0b);
+  --navbar-height: 0px;
+  --sidebar-width: 60px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Universal Font Weight Cap: Max 500 anywhere across the app (exempting icon glyphs) */
+h1, h2, h3, h4, h5, h6,
+b, strong, th,
+.font-bold, .font-semibold, .font-extrabold, .font-black,
+[class*="font-bold"], [class*="font-semibold"], [class*="font-extrabold"], [class*="font-black"] {
+  font-weight: 500 !important;
+}
+
+/* Ensure Font Awesome solid glyphs retain required icon font weight and font family */
+.fa, .fa-solid, .fas, .far, .fa-regular, [class*="fa-solid"], [class*="fa-regular"], .custom-checkbox:checked::after {
+  font-family: "Font Awesome 6 Free", "FontAwesome" !important;
+  font-weight: 900 !important;
+  font-style: normal !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+.fa-brands, .fab, [class*="fa-brands"] {
+  font-family: "Font Awesome 6 Brands" !important;
+  font-weight: 400 !important;
+  font-style: normal !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+.material-symbols-sharp {
+  font-family: 'Material Symbols Sharp' !important;
+  font-style: normal !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Body layout: flex column with min-h-screen, backgrounds go full bleed behind the dock */
+html {
+  background-color: var(--bg-page) !important;
+  transition: background-color 0.3s ease;
+}
+
+body {
+  margin: 0 !important;
+  padding: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  min-height: 100vh !important;
+  font-family: 'Geist', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: var(--text-main);
+  background-color: transparent !important;
+  box-sizing: border-box;
+  overflow-x: hidden;
+  transition: color 0.3s ease;
+}
+
+/* Subtle dot grid full bleed */
+.grid-bg {
+  background-image: radial-gradient(var(--border-faint) 1.5px, transparent 0);
+  background-size: 48px 48px;
+}
+
+/* Dynamic ambient glow full bleed */
+#dynamic-background {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at 50% 15%, var(--accent-glow), transparent 65%);
+  pointer-events: none;
+  z-index: -2 !important;
+  opacity: 0.55;
+  transition: background 0.4s ease;
+}
+
+/* ==========================================================================
+   FLOATING LEFT SIDEBAR (Larger Squircle Primary Dock)
+   ========================================================================== */
+
+#floating-sidebar,
+.floating-sidebar,
+#navbar-container {
+  position: fixed !important;
+  left: 18px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  bottom: auto !important;
+  right: auto !important;
+  z-index: 9990 !important;
+  width: 60px !important;
+  height: auto !important;
+  background: var(--navbar-bg, rgba(10, 10, 14, 0.8)) !important;
+  backdrop-filter: blur(24px) !important;
+  -webkit-backdrop-filter: blur(24px) !important;
+  border: 1px solid var(--navbar-border, rgba(255, 255, 255, 0.09)) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6), 0 0 24px rgba(0, 0, 0, 0.3) !important;
+  padding: 10px 7px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 6px !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
+  transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+/* Invisible hover buffer so moving between docks doesn't trigger mouseleave */
+#floating-sidebar::after,
+#settings-floating-dock::after {
+  content: "";
+  position: absolute;
+  inset: -15px -35px -15px -15px;
+  z-index: -1;
+  pointer-events: auto;
+}
+
+.sidebar-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.sidebar-divider {
+  width: 32px;
+  height: 1px;
+  background: var(--border-main, rgba(255, 255, 255, 0.12));
+  margin: 6px 0;
+  flex-shrink: 0;
+}
+
+/* Larger Squircle Buttons */
+.sidebar-btn {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px; /* squircle */
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--tab-text, #9ca3af);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  text-decoration: none;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  font-size: 18px;
+}
+
+.sidebar-btn i,
+.sidebar-btn .material-symbols-sharp {
+  font-size: 19px;
+  line-height: 1;
+}
+
+.sidebar-btn:hover {
+  color: var(--tab-hover-text, #ffffff) !important;
+  background: var(--tab-hover-bg, rgba(255, 255, 255, 0.08)) !important;
+  border-color: var(--tab-hover-border, rgba(255, 255, 255, 0.18)) !important;
+  transform: scale(1.06);
+}
+
+.sidebar-btn.active {
+  color: var(--tab-active-text, #f59e0b) !important;
+  background: var(--tab-active-bg, rgba(245, 158, 11, 0.16)) !important;
+  border-color: var(--tab-active-border, #f59e0b) !important;
+  box-shadow: 0 0 14px var(--accent-glow, rgba(245, 158, 11, 0.35)) !important;
+}
+
+/* Brand Logo Squircle Button */
+.sidebar-logo-btn {
+  overflow: visible !important;
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.sidebar-logo-inner {
+  width: 28px;
+  height: 28px;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+}
+
+.sidebar-logo-img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  display: block;
+  transition: filter 0.2s ease !important;
+}
+
+.sidebar-page-badge {
+  cursor: default;
+}
+
+/* Specific button styles */
+.sidebar-avatar-btn {
+  padding: 0;
+}
+
+.sidebar-primary-btn {
+  background: var(--accent-color, #f59e0b) !important;
+  color: #000000 !important;
+  border-color: var(--accent-color, #f59e0b) !important;
+}
+
+.sidebar-primary-btn:hover {
+  filter: brightness(1.15);
+  box-shadow: 0 0 14px var(--accent-glow, rgba(245, 158, 11, 0.45)) !important;
+}
+
+.sidebar-logout-btn:hover {
+  color: #f87171 !important;
+  background: rgba(248, 113, 113, 0.15) !important;
+  border-color: rgba(248, 113, 113, 0.3) !important;
+  box-shadow: 0 0 14px rgba(248, 113, 113, 0.3) !important;
+}
+
+/* Tooltip on hover to the RIGHT of the icon */
+.sidebar-tooltip {
+  position: absolute;
+  left: calc(100% + 14px);
+  top: 50%;
+  transform: translateY(-50%) translateX(-6px);
+  background: var(--bg-card, #0e0e12);
+  color: var(--text-main, #ffffff);
+  border: 1px solid var(--border-main, rgba(255, 255, 255, 0.15));
+  padding: 6px 12px;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.18s ease, transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.18s;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.7);
+  z-index: 100000;
+}
+
+.sidebar-tooltip::before {
+  content: "";
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 5px solid transparent;
+  border-right-color: var(--border-main, rgba(255, 255, 255, 0.15));
+}
+
+.sidebar-btn:hover .sidebar-tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(-50%) translateX(0);
+}
+
+/* ==========================================================================
+   SECONDARY SETTINGS FLOATING DOCK (Settings Page Only)
+   ========================================================================== */
+
+#settings-floating-dock,
+.settings-floating-dock {
+  position: fixed !important;
+  left: 88px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  bottom: auto !important;
+  right: auto !important;
+  z-index: 9988 !important;
+  width: 60px !important;
+  height: auto !important;
+  background: var(--navbar-bg, rgba(10, 10, 14, 0.82)) !important;
+  backdrop-filter: blur(24px) !important;
+  -webkit-backdrop-filter: blur(24px) !important;
+  border: 1px solid var(--navbar-border, rgba(255, 255, 255, 0.09)) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6), 0 0 24px rgba(0, 0, 0, 0.3) !important;
+  padding: 10px 7px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 6px !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
+  transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+/* Offset page content so elements wrap around the floating docks and never clip under them */
+#page-content,
+main,
+.page-container,
+.main-content,
+.dashboard-container,
+.app-container,
+.soundboard-layout,
+#soundboard-container,
+#music-app,
+#games-container,
+#movies-container {
+  padding-left: 96px !important;
+  box-sizing: border-box !important;
+  transition: padding-left 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+body.sidebar-collapsed #page-content,
+body.sidebar-collapsed main,
+body.sidebar-collapsed .page-container,
+body.sidebar-collapsed .main-content,
+body.sidebar-collapsed .dashboard-container,
+body.sidebar-collapsed .app-container,
+body.sidebar-collapsed .soundboard-layout,
+body.sidebar-collapsed #soundboard-container,
+body.sidebar-collapsed #music-app,
+body.sidebar-collapsed #games-container,
+body.sidebar-collapsed #movies-container {
+  padding-left: 28px !important;
+}
+
+/* Offset settings content to clear both docks */
+body:has(#settings-floating-dock) #page-content {
+  padding-left: 0 !important;
+}
+
+body:has(#settings-floating-dock) #settings-container {
+  padding-left: 175px !important;
+  transition: padding-left 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+body.sidebar-collapsed:has(#settings-floating-dock) #settings-container {
+  padding-left: 28px !important;
+}
+
+#settings-sidebar {
+  display: none !important;
+}
+
+/* ==========================================================================
+   AUTH & MORE DROPDOWN MENUS
+   ========================================================================== */
+
+.sidebar-auth-wrapper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.sidebar-more-wrapper {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.auth-menu-container,
+.more-menu-container {
+  position: absolute;
+  left: calc(100% + 14px);
+  bottom: 0;
+  width: 16rem;
+  background: var(--bg-card, #0d0d12);
+  border: 1px solid var(--border-main, rgba(255, 255, 255, 0.12));
+  border-radius: 20px;
+  padding: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8), 0 0 25px var(--accent-glow, rgba(245, 158, 11, 0.15));
+  z-index: 100010;
+  transform-origin: bottom left;
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateX(-10px) scale(0.96);
+  transition: opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1), transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.22s ease !important;
+}
+
+.auth-menu-container.closed,
+.more-menu-container.closed {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transform: translateX(-10px) scale(0.96) !important;
+}
+
+.auth-menu-container.open,
+.more-menu-container.open {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  transform: translateX(0) scale(1) !important;
+}
+
+.more-menu-container {
+  top: 50% !important;
+  bottom: auto !important;
+  width: auto !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  padding: 6px !important;
+  gap: 6px !important;
+  border-radius: 18px !important;
+  overflow: visible !important;
+  transform-origin: left center !important;
+  transform: translateY(-50%) translateX(-8px) scale(0.95) !important;
+}
+
+.more-menu-container.closed {
+  transform: translateY(-50%) translateX(-8px) scale(0.95) !important;
+}
+
+.more-menu-container.open {
+  transform: translateY(-50%) translateX(0) scale(1) !important;
+}
+
+body.dock-right .more-menu-container {
+  transform-origin: right center !important;
+  transform: translateY(-50%) translateX(8px) scale(0.95) !important;
+}
+
+body.dock-right .more-menu-container.closed {
+  transform: translateY(-50%) translateX(8px) scale(0.95) !important;
+}
+
+body.dock-right .more-menu-container.open {
+  transform: translateY(-50%) translateX(0) scale(1) !important;
+}
+
+.more-menu-icon-btn {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-main, #e5e7eb);
+  background: var(--bg-secondary, var(--card-bg, rgba(255, 255, 255, 0.06)));
+  border: 1px solid var(--border-main, var(--navbar-border, rgba(255, 255, 255, 0.12)));
+  text-decoration: none;
+  font-size: 14px;
+  transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  cursor: pointer;
+}
+
+.more-menu-icon-btn:hover {
+  transform: scale(1.05);
+  color: var(--tab-hover-text, var(--text-main, #ffffff));
+  background: var(--tab-hover-bg, var(--bg-primary, rgba(255, 255, 255, 0.12)));
+  border-color: var(--tab-hover-border, var(--border-main, rgba(255, 255, 255, 0.2)));
+}
+
+html.light .more-menu-icon-btn {
+  background: var(--bg-secondary, rgba(15, 23, 42, 0.05));
+  border-color: var(--border-main, rgba(15, 23, 42, 0.12));
+  color: var(--text-main, #0f172a);
+}
+
+html.light .more-menu-icon-btn:hover {
+  background: var(--bg-primary, rgba(15, 23, 42, 0.1));
+  border-color: rgba(15, 23, 42, 0.2);
+  color: #0f172a;
+}
+
+.more-menu-icon-btn.active {
+  color: var(--tab-active-text, var(--accent-color, #ffffff));
+  background: var(--tab-active-bg, rgba(255, 136, 0, 0.18));
+  border-color: var(--tab-active-border, var(--accent-color, #ff8800));
+}
+
+.more-menu-tooltip {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%) translateY(-4px);
+  padding: 0.3rem 0.55rem;
+  border-radius: 9px;
+  background: var(--bg-card, #0d0d12);
+  border: 1px solid var(--border-main, rgba(255, 255, 255, 0.12));
+  color: var(--text-main, #ffffff);
+  font-size: 0.72rem;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s ease;
+  z-index: 100020;
+}
+
+.more-menu-icon-btn:hover .more-menu-tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+}
+
+.auth-menu-header {
+  padding: 0.25rem 0.5rem 0.5rem;
+  min-width: 0;
+}
+
+.auth-menu-divider {
+  height: 1px;
+  background: var(--border-main, rgba(255, 255, 255, 0.1));
+  margin: 0.2rem 0 0.4rem;
+}
+
+.auth-menu-link,
+.auth-menu-button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 0.65rem 0.9rem;
+  font-size: 0.86rem;
+  color: var(--text-muted, #a1a1aa);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.15s ease;
+  box-sizing: border-box;
+}
+
+.auth-menu-link:hover,
+.auth-menu-button:hover {
+  background: var(--btn-bg, rgba(245, 158, 11, 0.14));
+  border-color: var(--border-main, rgba(255, 255, 255, 0.15));
+  color: var(--text-main, #ffffff);
+  transform: translateX(2px);
+}
+
+.auth-menu-link i,
+.auth-menu-button i {
+  width: 18px;
+  text-align: center;
+  color: var(--accent-color, #f59e0b);
+}
+
+.auth-menu-logout {
+  color: #f87171 !important;
+}
+
+.auth-menu-logout i {
+  color: #f87171 !important;
+}
+
+.auth-menu-logout:hover {
+  background: rgba(248, 113, 113, 0.15) !important;
+  border-color: rgba(248, 113, 113, 0.3) !important;
+}
+
+.auth-menu-collapse {
+  color: var(--text-muted, #c8c8d4);
+}
+
+.auth-menu-collapse:hover {
+  background: var(--btn-bg, rgba(245, 158, 11, 0.14)) !important;
+  border-color: var(--border-main, rgba(255, 255, 255, 0.15)) !important;
+  color: var(--text-main, #ffffff) !important;
+  transform: translateX(2px);
+}
+
+.auth-menu-collapse:hover i {
+  color: var(--accent-color, #ff8800) !important;
+}
+
+body.dock-right #authCollapseDocksBtn i {
+  transform: scaleX(-1);
+}
+
+.auth-menu-displayname {
+  color: var(--text-main, #ffffff) !important;
+}
+
+.auth-menu-handle {
+  color: var(--accent-color, #ff8800) !important;
+}
+
+/* ==========================================================================
+   COLLAPSE MODE & LEFT EDGE SENSOR (With smooth delay & peek open)
+   ========================================================================== */
+
+.sidebar-edge-sensor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 24px;
+  z-index: 9995;
+  pointer-events: none;
+}
+
+body.sidebar-collapsed .sidebar-edge-sensor {
+  pointer-events: auto !important;
+}
+
+body.sidebar-collapsed #floating-sidebar,
+body.sidebar-collapsed #navbar-container {
+  transform: translateY(-50%) translateX(-120px) !important;
+}
+
+body.sidebar-collapsed #settings-floating-dock {
+  transform: translateY(-50%) translateX(-220px) !important;
+}
+
+body.sidebar-collapsed.sidebar-peek-open #floating-sidebar,
+body.sidebar-collapsed.sidebar-peek-open #navbar-container {
+  transform: translateY(-50%) translateX(0) !important;
+}
+
+body.sidebar-collapsed.sidebar-peek-open #settings-floating-dock {
+  transform: translateY(-50%) translateX(0) !important;
+}
+
+/* ==========================================================================
+   MINIMAL FOOTER (In Bottom Right of Page, NOT Floating over Screen)
+   ========================================================================== */
+
+.minimal-footer-cluster {
+  position: fixed !important;
+  right: 24px !important;
+  bottom: 18px !important;
+  z-index: 9995 !important;
+  margin: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 7px 15px !important;
+  border-radius: 14px !important; /* squircle */
+  background: var(--bg-card, rgba(12, 12, 16, 0.85)) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border: 1px solid var(--border-main, rgba(255, 255, 255, 0.12)) !important;
+  color: var(--text-muted, #a1a1aa) !important;
+  font-size: 0.75rem !important;
+  font-family: 'Geist', sans-serif !important;
+  font-weight: 500 !important;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.7), 0 0 15px var(--accent-glow, rgba(245, 158, 11, 0.08)) !important;
+  pointer-events: auto !important;
+  user-select: none !important;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.minimal-footer-cluster:hover {
+  border-color: var(--accent-color, rgba(245, 158, 11, 0.45)) !important;
+  color: var(--text-main, #ffffff) !important;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.8), 0 0 20px var(--accent-glow, rgba(245, 158, 11, 0.25)) !important;
+  transform: translateY(-1px);
+}
+
+.minimal-footer-icon-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.minimal-footer-logo {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+  opacity: 0.8;
+  display: block;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.minimal-footer-cluster:hover .minimal-footer-logo {
+  opacity: 1;
+  transform: scale(1.12);
+}
+
+.minimal-footer-link {
+  color: inherit !important;
+  text-decoration: none !important;
+  transition: color 0.15s ease;
+  font-weight: 500 !important;
+}
+
+.minimal-footer-link:hover {
+  color: var(--accent-color, #f59e0b) !important;
+  text-decoration: underline !important;
+}
+
+.minimal-footer-dot {
+  opacity: 0.4;
+  font-size: 0.65rem;
+}
+
+.minimal-footer-copy {
+  opacity: 0.75;
+  font-size: 0.72rem;
+}
+
+/* Hide legacy bulky full-page horizontal footers across all pages */
+footer:not(.minimal-footer-cluster),
+.cinema-footer {
+  display: none !important;
+}
+
+/* Ensure unlock and auth overlays are always strictly above floating docks */
+#twelveam-auth-overlay,
+.auth-page-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483647 !important;
+  backdrop-filter: blur(32px) !important;
+  -webkit-backdrop-filter: blur(32px) !important;
+  background: rgba(3, 3, 6, 0.82) !important;
+}
+
+/* ==========================================================================
+   RESPONSIVE DOCK SCALING FOR SHORTER VIEWPORTS
+   ========================================================================== */
+
+@media (max-height: 820px) {
+  #floating-sidebar, .floating-sidebar, #navbar-container,
+  #settings-floating-dock, .settings-floating-dock {
+    padding: 8px 5px !important;
+    gap: 4px !important;
+    border-radius: 18px !important;
+  }
+  .sidebar-btn {
+    width: 38px !important;
+    height: 38px !important;
+    border-radius: 11px !important;
+    font-size: 15px !important;
+  }
+  .sidebar-btn i, .sidebar-btn .material-symbols-sharp {
+    font-size: 16px !important;
+  }
+  .sidebar-logo-img {
+    width: 22px !important;
+    height: 22px !important;
+  }
+}
+
+@media (max-height: 650px) {
+  #floating-sidebar, .floating-sidebar, #navbar-container,
+  #settings-floating-dock, .settings-floating-dock {
+    top: 8px !important;
+    bottom: 8px !important;
+    transform: none !important;
+    padding: 6px 4px !important;
+    gap: 3px !important;
+    overflow-y: auto !important;
+    scrollbar-width: none !important;
+  }
+  #floating-sidebar::-webkit-scrollbar,
+  #settings-floating-dock::-webkit-scrollbar,
+  #navbar-container::-webkit-scrollbar {
+    display: none !important;
+  }
+  .sidebar-btn {
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 9px !important;
+    font-size: 13px !important;
+  }
+  .sidebar-btn i, .sidebar-btn .material-symbols-sharp {
+    font-size: 13px !important;
+  }
+  .sidebar-logo-img {
+    width: 18px !important;
+    height: 18px !important;
+  }
+}
+
+@media (max-width: 640px) {
+  #floating-sidebar, .floating-sidebar, #navbar-container {
+    left: 10px !important;
+    width: 48px !important;
+    padding: 7px 4px !important;
+  }
+  .sidebar-btn {
+    width: 40px !important;
+    height: 40px !important;
+  }
+  .minimal-footer-cluster {
+    margin-right: 14px !important;
+    margin-bottom: 14px !important;
+    padding: 5px 10px !important;
+    font-size: 0.68rem !important;
+  }
+}
+
+/* ==========================================================================
+   AMOLED MIDNIGHT PLAYER DIMMING
+   Decreases game & movie/series/anime player brightness by 20%
+   ========================================================================== */
+html.theme-amoled-midnight #gameIframe,
+html.theme-amoled-midnight #player-view iframe,
+html.theme-amoled-midnight #player-view canvas,
+html.theme-amoled-midnight #streamIframe,
+html.theme-amoled-midnight #playerModal iframe,
+html.theme-amoled-midnight #playerModal video,
+html.theme-amoled-midnight .stream-iframe {
+  filter: brightness(0.8) !important;
+  transition: filter 0.3s ease;
+}
+
+/* ==========================================================================
+   RIGHT DOCK POSITION (dock-right)
+   ========================================================================== */
+
+body.dock-right #floating-sidebar,
+body.dock-right .floating-sidebar,
+body.dock-right #navbar-container {
+  left: auto !important;
+  right: 18px !important;
+}
+
+body.dock-right #settings-floating-dock,
+body.dock-right .settings-floating-dock {
+  left: auto !important;
+  right: 88px !important;
+}
+
+/* Tooltips flip to the LEFT of the dock */
+body.dock-right .sidebar-tooltip {
+  left: auto !important;
+  right: calc(100% + 14px) !important;
+  transform: translateY(-50%) translateX(6px) !important;
+}
+
+body.dock-right .sidebar-tooltip::before {
+  right: auto !important;
+  left: 100% !important;
+  border-right-color: transparent !important;
+  border-left-color: var(--border-main, rgba(255, 255, 255, 0.15)) !important;
+}
+
+body.dock-right .sidebar-btn:hover .sidebar-tooltip {
+  transform: translateY(-50%) translateX(0) !important;
+}
+
+/* Dropdown Menus flip to the LEFT of the dock */
+body.dock-right .auth-menu-container {
+  left: auto !important;
+  right: calc(100% + 14px) !important;
+  transform-origin: bottom right !important;
+  transform: translateX(10px) scale(0.96) !important;
+}
+
+body.dock-right .auth-menu-container.open {
+  transform: translateX(0) scale(1) !important;
+}
+
+body.dock-right .auth-menu-container.closed {
+  transform: translateX(10px) scale(0.96) !important;
+}
+
+body.dock-right .more-menu-container {
+  left: auto !important;
+  right: calc(100% + 14px) !important;
+  top: 50% !important;
+  bottom: auto !important;
+  transform-origin: right center !important;
+  transform: translateY(-50%) translateX(8px) scale(0.95) !important;
+}
+
+body.dock-right .more-menu-container.open {
+  transform: translateY(-50%) translateX(0) scale(1) !important;
+}
+
+body.dock-right .more-menu-container.closed {
+  transform: translateY(-50%) translateX(8px) scale(0.95) !important;
+}
+
+/* Collapsed sidebars & edge sensor */
+body.dock-right .sidebar-edge-sensor {
+  left: auto !important;
+  right: 0 !important;
+}
+
+body.dock-right.sidebar-collapsed #floating-sidebar,
+body.dock-right.sidebar-collapsed #navbar-container {
+  transform: translateY(-50%) translateX(120px) !important;
+}
+
+body.dock-right.sidebar-collapsed #settings-floating-dock {
+  transform: translateY(-50%) translateX(220px) !important;
+}
+
+body.dock-right.sidebar-collapsed.sidebar-peek-open #floating-sidebar,
+body.dock-right.sidebar-collapsed.sidebar-peek-open #navbar-container,
+body.dock-right.sidebar-collapsed.sidebar-peek-open #settings-floating-dock {
+  transform: translateY(-50%) translateX(0) !important;
+}
+
+/* Minimal footer shifts to bottom left when dock is on right to avoid collision */
+body.dock-right .minimal-footer-cluster,
+body.dock-right #minimal-footer-cluster {
+  right: auto !important;
+  left: 24px !important;
+  width: max-content !important;
+}
+
+/* Page content padding when dock is on right */
+body.dock-right #page-content,
+body.dock-right main,
+body.dock-right .page-container,
+body.dock-right .main-content,
+body.dock-right .dashboard-container,
+body.dock-right .app-container,
+body.dock-right .soundboard-layout,
+body.dock-right #soundboard-container,
+body.dock-right #music-app,
+body.dock-right #games-container,
+body.dock-right #movies-container {
+  padding-left: 28px !important;
+  padding-right: 96px !important;
+}
+
+body.dock-right.sidebar-collapsed #page-content,
+body.dock-right.sidebar-collapsed main,
+body.dock-right.sidebar-collapsed .page-container,
+body.dock-right.sidebar-collapsed .main-content,
+body.dock-right.sidebar-collapsed .dashboard-container,
+body.dock-right.sidebar-collapsed .app-container,
+body.dock-right.sidebar-collapsed .soundboard-layout,
+body.dock-right.sidebar-collapsed #soundboard-container,
+body.dock-right.sidebar-collapsed #music-app,
+body.dock-right.sidebar-collapsed #games-container,
+body.dock-right.sidebar-collapsed #movies-container {
+  padding-left: 28px !important;
+  padding-right: 28px !important;
+}
+
+body.dock-right:has(#settings-floating-dock) #page-content {
+  padding-right: 0 !important;
+}
+
+body.dock-right:has(#settings-floating-dock) #settings-container {
+  padding-left: 28px !important;
+  padding-right: 175px !important;
+}
+
+body.dock-right.sidebar-collapsed:has(#settings-floating-dock) #settings-container {
+  padding-left: 28px !important;
+  padding-right: 28px !important;
+}
+
+/* Index page alignment changes when dock is on right: content aligns left so nothing is clipped */
+body.dock-right #page-content.items-end,
+body.dock-right main.items-end {
+  align-items: flex-start !important;
+  text-align: left !important;
+  padding-left: calc(1.5rem + 24px) !important;
+  padding-right: 96px !important;
+}
+
+body.dock-right #page-content section.items-end,
+body.dock-right main section.items-end {
+  align-items: flex-start !important;
+  text-align: left !important;
+  margin-left: 0 !important;
+  margin-right: auto !important;
+}
+
+body.dock-right #page-content .text-right,
+body.dock-right main .text-right {
+  text-align: left !important;
+}
+
+body.dock-right #page-content .ml-auto,
+body.dock-right main .ml-auto {
+  margin-left: 0 !important;
+  margin-right: auto !important;
+}
+
+body.dock-right #page-content .justify-end,
+body.dock-right main .justify-end {
+  justify-content: flex-start !important;
+}
+
+@media (max-width: 640px) {
+  body.dock-right #floating-sidebar,
+  body.dock-right .floating-sidebar,
+  body.dock-right #navbar-container {
+    right: 10px !important;
+    left: auto !important;
+  }
+  body.dock-right .minimal-footer-cluster {
+    margin-left: 14px !important;
+    margin-right: 0 !important;
+  }
+}
+
+/* ==========================================================================
+   MESSENGER SIDEBAR OPPOSITE OF DOCK
+   ========================================================================== */
+
+/* Default: Dock is on LEFT -> Messenger sidebar is on RIGHT (opposite side of dock) */
+.messenger-frame#app-container {
+  flex-direction: row-reverse !important;
+  padding-left: 82px !important;
+  padding-right: 0 !important;
+}
+
+.messenger-frame#app-container #contacts-view {
+  border-left: 1px solid var(--border-main) !important;
+  border-right: none !important;
+}
+
+/* When Dock is on RIGHT -> Messenger sidebar is on LEFT (opposite side of dock) */
+body.dock-right .messenger-frame#app-container {
+  flex-direction: row !important;
+  padding-left: 0 !important;
+  padding-right: 82px !important;
+}
+
+body.dock-right .messenger-frame#app-container #contacts-view {
+  border-right: 1px solid var(--border-main) !important;
+  border-left: none !important;
+}
+
+/* When sidebar dock is collapsed */
+body.sidebar-collapsed .messenger-frame#app-container,
+body.dock-right.sidebar-collapsed .messenger-frame#app-container {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+
+/* ==========================================================================
+   DOCK ALBUM COVER MINI-PLAYER & DISTINCT MUSIC APP LAUNCH TRANSITION
+   ========================================================================== */
+
+.sidebar-music-wrapper {
+  position: relative;
+  width: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sidebar-music-wrapper.is-empty {
+  display: none !important;
+}
+
+.sidebar-music-cover-btn {
+  padding: 0 !important;
+  overflow: visible !important;
+  position: relative;
+}
+
+.sidebar-music-cover-frame {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(24, 24, 27, 0.9), rgba(63, 63, 70, 0.9));
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.sidebar-music-cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.sidebar-music-cover-hover-overlay {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+  border-radius: inherit;
+}
+
+.sidebar-music-cover-btn:hover .sidebar-music-cover-hover-overlay {
+  opacity: 1;
+}
+
+.sidebar-music-playing-dot {
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: var(--accent-color, #f59e0b);
+  border: 2px solid #09090b;
+  box-shadow: 0 0 8px var(--accent-glow, rgba(245, 158, 11, 0.7));
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: none;
+}
+
+.sidebar-music-wrapper.is-playing .sidebar-music-playing-dot {
+  opacity: 1;
+  transform: scale(1);
+  animation: dockMusicDotPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes dockMusicDotPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.22); }
+}
+
+.music-mini-menu-container {
+  position: absolute;
+  left: calc(100% + 14px);
+  top: 50%;
+  bottom: auto;
+  width: auto !important;
+  z-index: 9999;
+  background: var(--bg-card, var(--navbar-bg, #0d0d12)) !important;
+  backdrop-filter: blur(24px) !important;
+  -webkit-backdrop-filter: blur(24px) !important;
+  border: 1px solid var(--border-main, var(--navbar-border, rgba(255, 255, 255, 0.12))) !important;
+  border-radius: 18px !important;
+  padding: 6px !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8), 0 0 25px var(--accent-glow, rgba(245, 158, 11, 0.15)) !important;
+  color: var(--text-main, #ffffff);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-50%) translateX(-8px) scale(0.95);
+  transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.2s;
+}
+
+.music-mini-menu-container.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(-50%) translateX(0) scale(1);
+}
+
+.music-mini-menu-container.closed {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+body.dock-right .music-mini-menu-container {
+  left: auto;
+  right: calc(100% + 14px);
+  transform: translateY(-50%) translateX(8px) scale(0.95);
+}
+
+body.dock-right .music-mini-menu-container.open {
+  transform: translateY(-50%) translateX(0) scale(1);
+}
+
+.music-mini-controls-row {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+}
+
+.music-mini-ctrl-btn,
+.music-mini-close-btn,
+.music-mini-play-btn,
+.music-mini-redirect-btn {
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  min-height: 38px !important;
+  border-radius: 12px !important;
+  padding: 0 !important;
+  flex-shrink: 0;
+  background: var(--bg-secondary, var(--card-bg, rgba(255, 255, 255, 0.06))) !important;
+  border: 1px solid var(--border-main, var(--navbar-border, rgba(255, 255, 255, 0.1))) !important;
+  color: var(--text-main, var(--text-primary, #e5e7eb)) !important;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: none !important;
+  transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.music-mini-ctrl-btn:hover,
+.music-mini-close-btn:hover,
+.music-mini-play-btn:hover,
+.music-mini-redirect-btn:hover {
+  transform: scale(1.05);
+  background: var(--tab-hover-bg, var(--bg-primary, rgba(255, 255, 255, 0.12))) !important;
+  border-color: var(--tab-hover-border, var(--border-main, rgba(255, 255, 255, 0.18))) !important;
+  color: var(--tab-hover-text, var(--text-main, #ffffff)) !important;
+  box-shadow: none !important;
+}
+
+html.light .music-mini-menu-container {
+  background: var(--navbar-bg, rgba(255, 255, 255, 0.92)) !important;
+  border-color: var(--navbar-border, rgba(15, 23, 42, 0.12)) !important;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12) !important;
+}
+
+html.light .music-mini-ctrl-btn,
+html.light .music-mini-play-btn,
+html.light .music-mini-redirect-btn {
+  background: var(--bg-secondary, rgba(15, 23, 42, 0.05)) !important;
+  border-color: var(--border-main, rgba(15, 23, 42, 0.1)) !important;
+  color: var(--text-main, #0f172a) !important;
+  box-shadow: none !important;
+}
+
+html.light .music-mini-ctrl-btn:hover,
+html.light .music-mini-play-btn:hover,
+html.light .music-mini-redirect-btn:hover {
+  background: var(--bg-primary, rgba(15, 23, 42, 0.1)) !important;
+  border-color: rgba(15, 23, 42, 0.18) !important;
+  color: #0f172a !important;
+  box-shadow: none !important;
+}
+
+@media (max-width: 640px) {
+  .music-mini-menu-container,
+  body.dock-right .music-mini-menu-container {
+    top: auto;
+    left: auto;
+    right: 0;
+    bottom: calc(100% + 12px);
+    transform: translateY(8px) scale(0.95);
+  }
+  .music-mini-menu-container.open,
+  body.dock-right .music-mini-menu-container.open {
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Distinct Music Launch Overlay */
+#twelveam-music-launch-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  background: radial-gradient(circle at 50% 45%, var(--accent-glow, rgba(245, 158, 11, 0.24)), var(--bg-page, #060608) 72%);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  opacity: 0;
+  transform: scale(1.03);
+  transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1), transform 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: all;
+  color: var(--text-main, #ffffff);
+}
+
+#twelveam-music-launch-overlay.is-visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.twelveam-music-launch-disc {
+  width: 152px;
+  height: 152px;
+  border-radius: 32px;
+  overflow: hidden;
+  border: 2px solid var(--border-main, rgba(255, 255, 255, 0.22));
+  box-shadow: 0 0 42px var(--accent-glow, rgba(245, 158, 11, 0.45)), 0 20px 48px rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-card, linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.03)));
+  animation: musicDiscFloat 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.twelveam-music-launch-disc img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.twelveam-music-launch-eq {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  height: 22px;
+}
+
+.twelveam-music-launch-eq span {
+  width: 4px;
+  border-radius: 9999px;
+  background: var(--accent-color, #f59e0b);
+  animation: musicEqBounce 0.55s ease-in-out infinite alternate;
+}
+
+.twelveam-music-launch-eq span:nth-child(2) { animation-delay: 0.12s; }
+.twelveam-music-launch-eq span:nth-child(3) { animation-delay: 0.24s; }
+.twelveam-music-launch-eq span:nth-child(4) { animation-delay: 0.1s; }
+
+.twelveam-music-launch-label {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--text-main, rgba(255, 255, 255, 0.92));
+}
+
+@keyframes musicDiscFloat {
+  0% { transform: scale(0.75) rotate(-8deg); opacity: 0.2; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+@keyframes musicEqBounce {
+  0% { height: 6px; opacity: 0.55; }
+  100% { height: 22px; opacity: 1; }
+}
