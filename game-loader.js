@@ -417,8 +417,10 @@ function prepareGameHtml(html, fileUrl) {
   html = html.replace(/<script[^>]*src=["']blob:https?:[^"']*["'][^>]*>\s*<\/script>/gi, '');
   html = html.replace(/<script[^>]*src=["'][^"']*(?:all\.js|settings\/js\/index\.js|\/vs\/gameloader-helper\.js|poki-sdk|imasdk\.googleapis\.com|tab-disguiser\.js)[^"']*["'][^>]*>\s*<\/script>/gi, '');
 
-  // Guard single-file bundled games (e.g. PolyTrack) where rewriteURL(undefined) throws TypeError
+  // Guard single-file bundled games (e.g. PolyTrack) where rewriteURL(undefined) or new URL(u, "about:srcdoc") throws
   html = html.replace(/function\s+rewriteURL\s*\(\s*original\s*\)\s*\{/g, 'function rewriteURL(original) { if (typeof original !== "string") return original;');
+  html = html.replace(/new\s+URL\s*\(\s*([^,)]+)\s*,\s*(?:window\.)?location\.href\s*\)/g, 'new URL($1, (document.baseURI && document.baseURI !== "about:srcdoc") ? document.baseURI : "https://localhost/")');
+  html = html.replace(/(publicPath\s*:\s*)(["'])[^"']*ruffle\/?\2/gi, `$1"${ruffleBase}"`);
 
   // Rewrite Ruffle scripts to self-hosted /textbooks/ruffle/ruffle.js (avoids broken 404 chunks on GitHub Pages)
   html = html.replace(/<script[^>]*src=["'](?:[^"']*\/)?ruffle\/ruffle\.js(?:[?#][^"']*)?["'][^>]*>\s*<\/script>/gi, `<script src="${ruffleScriptSrc}"><\/script>`);
@@ -641,6 +643,10 @@ function prepareGameHtml(html, fileUrl) {
     '      if (url && typeof url === "string") {',
     '        try {',
     '          var abs = _toRawIfLargeBinary(_resolveGameUrl(url));',
+    '          if (typeof abs === "string" && /(?:\\/textbooks\\/ruffle\\/|\\/ruffle\\/)(ruffle_web_bg\\.[a-zA-Z0-9._-]+\\.wasm|core\\.ruffle\\.[a-zA-Z0-9._-]+\\.(?:js|wasm)|[a-f0-9]{16,}\\.wasm)(?:[?#]|$)/i.test(abs)) {',
+    '            var _rfm = abs.match(/([^/?#]+)(?:[?#]|$)/);',
+    '            if (_rfm) abs = _rufflePublicPath + _rfm[1];',
+    '          }',
     '          if (_isDeadFlashAdUrl(abs)) {',
     '            if (/\\.swf(?:$|[?#])/i.test(abs)) {',
     '              return Promise.resolve(new Response(_emptySwfBytes.slice(), { status: 200, headers: { "Content-Type": "application/x-shockwave-flash" } }));',
