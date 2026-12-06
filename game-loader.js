@@ -10,7 +10,19 @@ const CDN_MIRRORS = [
   'https://gcore.jsdelivr.net',
   'https://testingcf.jsdelivr.net'
 ];
-let activeMirror = CDN_MIRRORS[0];
+let activeMirror = (typeof window !== 'undefined' && window.__12AM_CDN_ORIGIN__)
+  ? window.__12AM_CDN_ORIGIN__
+  : CDN_MIRRORS[0];
+
+function getBackendOrigin() {
+  if (typeof window !== 'undefined' && window.__12AM_SITE_URL__) {
+    return window.__12AM_SITE_URL__;
+  }
+  if (typeof window !== 'undefined' && window.location && window.location.origin && window.location.origin !== 'null' && !/jsdelivr\.net$/i.test(window.location.host || '')) {
+    return window.location.origin;
+  }
+  return 'https://twelveam.broshan.com.np';
+}
 
 // --- IndexedDB Storage for Offline Games ---
 const GAME_DB_NAMES = ['12AMGamesDB', 'TrashbinGamesDB'];
@@ -188,9 +200,7 @@ const LOCAL_TEXTBOOK_FILES = new Set([
 async function fetchGameHtml(file) {
   file = normalizeLoaderUrl(file);
   const cleanFile = file.split(/[?#]/)[0];
-  const hostOrigin = (typeof window !== 'undefined' && window.location && window.location.origin && window.location.origin !== 'null')
-    ? window.location.origin
-    : '';
+  const hostOrigin = getBackendOrigin();
 
   // Absolute URLs
   if (/^https?:\/\//i.test(cleanFile)) {
@@ -376,9 +386,7 @@ function normalizeGitBaseUrl(url) {
 // Prepare HTML with base tags, script shims, canvas styling
 function prepareGameHtml(html, fileUrl) {
   const cleanUrl = fileUrl.split(/[?#]/)[0];
-  const hostOrigin = (typeof window !== 'undefined' && window.location && window.location.origin && window.location.origin !== 'null')
-    ? window.location.origin
-    : '';
+  const hostOrigin = getBackendOrigin();
   const ruffleScriptSrc = hostOrigin
     ? (hostOrigin + '/textbooks/ruffle/ruffle.js')
     : 'https://raw.githubusercontent.com/pinpoint-edu/12am/main/textbooks/ruffle/ruffle.js';
@@ -475,6 +483,9 @@ function prepareGameHtml(html, fileUrl) {
   // Inject frame styling & window.top sandboxing & ServiceWorker / YaGames / PokiSDK / Ruffle / Flash Ad / wasm / LFS shims
   const frameStyle = '<style>html,body{height:100%;margin:0;padding:0;overflow:hidden;background:#000;}.webgl-content,#gameContainer,#canvas{width:100%;height:100%;}#loading-text{color:#f4f4f5 !important;}</style>';
   const innerScriptBody = [
+    '(function(){',
+    'if (window.__12amStrongdogShimInstalled) return;',
+    'window.__12amStrongdogShimInstalled = true;',
     'var HOST_ORIGIN = ' + JSON.stringify(hostOrigin) + ';',
     'var _gameBaseHref = ' + JSON.stringify(base) + ';',
     'var _proxyBase = (HOST_ORIGIN || "") + "/api/proxy?url=";',
@@ -622,7 +633,7 @@ function prepareGameHtml(html, fileUrl) {
     '  var _partDone = 0, _partBytes = 0;',
     '  if (_origFetch) {',
     '    window.fetch = function(input, init) {',
-    '      var url = typeof input === "string" ? input : (input && input.url ? input.url : "");',
+    '      var url = typeof input === "string" ? input : (input instanceof URL ? input.href : (input && input.url ? input.url : ""));',
     '      if (url && typeof url === "string") {',
     '        try {',
     '          var abs = _toRawIfLargeBinary(_resolveGameUrl(url));',
@@ -881,6 +892,7 @@ function prepareGameHtml(html, fileUrl) {
     '      setDuck(true, 0.18);',
     '    }',
     '  } catch(e) {}',
+    '})();',
     '})();'
   ].join('\n');
 

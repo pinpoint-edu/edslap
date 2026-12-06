@@ -51,6 +51,8 @@
               var JSDELIVR_URL_RE = /https?:\/\/[a-z0-9-]+\.jsdelivr\.net(?=\/)/gi;
               var API = ['/api/', '/music-api/', '/tglsc-proxy/', '/assets/', '/textbooks/', '/share'];
               window.__GAS_LAUNCHER__ = true;
+              window.__12AM_SITE_URL__ = cfg.siteUrl;
+              window.__12AM_CDN_ORIGIN__ = cfg.cdnOrigin;
 
               function rewriteCdnStr(str) {
                 if (!CDN_ORIGIN || typeof str !== 'string') return str;
