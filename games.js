@@ -272,7 +272,7 @@ window.__12AM_GAMES__ = [
   },
   {
     "title": "1v1.LOL",
-    "file": "https://cdn.jsdelivr.net/gh/s0n-1m-cr1n3/sc13nc3@latest/assets/html/main/1v1.html",
+    "file": "https://cdn.jsdelivr.net/gh/CoolDude2349/Offline-HTML-Games-Pack@master/offline/1v1.lol.html",
     "img": "https://cdn.jsdelivr.net/gh/s0n-1m-cr1n3/sc13nc3@latest/assets/img/main/1v1lol.png",
     "sizeBytes": 239053
   },
@@ -284,19 +284,19 @@ window.__12AM_GAMES__ = [
   },
   {
     "title": "Bank Robbery 2",
-    "file": "https://cdn.jsdelivr.net/gh/s0n-1m-cr1n3/sc13nc3@latest/assets/html/main/bank.html",
+    "file": "https://cdn.jsdelivr.net/gh/CoolDude2349/Offline-HTML-Games-Pack@master/offline/bank-robbery-2.html",
     "img": "https://cdn.jsdelivr.net/gh/s0n-1m-cr1n3/sc13nc3@latest/assets/img/main/bankrob2.png",
     "sizeBytes": 65788337
   },
   {
     "title": "Baseball Bros",
-    "file": "https://cdn.jsdelivr.net/gh/s0n-1m-cr1n3/sc13nc3@latest/assets/html/main/baseballbros.html",
+    "file": "https://cdn.jsdelivr.net/gh/CoolDude2349/Offline-HTML-Games-Pack@master/offline/baseball-bros.html",
     "img": "https://cdn.jsdelivr.net/gh/s0n-1m-cr1n3/sc13nc3@latest/assets/img/main/baseballbros.png",
     "sizeBytes": 1809479
   },
   {
     "title": "Basketball Bros",
-    "file": "https://cdn.jsdelivr.net/gh/s0n-1m-cr1n3/sc13nc3/assets/html/main/basketbros.html",
+    "file": "https://cdn.jsdelivr.net/gh/CoolDude2349/Offline-HTML-Games-Pack@master/offline/basket-bros.html",
     "img": "https://cdn.jsdelivr.net/gh/s0n-1m-cr1n3/sc13nc3@latest/assets/img/main/basketbros.png",
     "sizeBytes": 677267
   },
@@ -308,7 +308,7 @@ window.__12AM_GAMES__ = [
   },
   {
     "title": "Bow Masters",
-    "file": "https://cdn.jsdelivr.net/gh/s0n-1m-cr1n3/sc13nc3@latest/assets/html/main/bowmasters.html",
+    "file": "https://cdn.jsdelivr.net/gh/CoolDude2349/Offline-HTML-Games-Pack@master/offline/bow-masters.html",
     "img": "https://cdn.jsdelivr.net/gh/s0n-1m-cr1n3/sc13nc3@latest/assets/img/main/bowmasters.png",
     "sizeBytes": 519270
   },
@@ -332,7 +332,7 @@ window.__12AM_GAMES__ = [
   },
   {
     "title": "CCM Client 1.5.2",
-    "file": "https://cdn.jsdelivr.net/gh/s0n-1m-cr1n3/sc13nc3/assets/html/main/ccm152.html",
+    "file": "https://cdn.jsdelivr.net/gh/CoolDude2349/Offline-HTML-Games-Pack@master/offline/1.5.html",
     "img": "https://cdn.jsdelivr.net/gh/s0n-1m-cr1n3/sc13nc3/assets/img/main/client152.png",
     "sizeBytes": 8048919
   },
@@ -344,7 +344,7 @@ window.__12AM_GAMES__ = [
   },
   {
     "title": "Chrome Dino",
-    "file": "https://cdn.jsdelivr.net/gh/s0n-1m-cr1n3/sc13nc3@latest/assets/html/main/chromedino.html",
+    "file": "https://cdn.jsdelivr.net/gh/CoolDude2349/Offline-HTML-Games-Pack@master/offline/google-dino.html",
     "img": "https://cdn.jsdelivr.net/gh/s0n-1m-cr1n3/sc13nc3@latest/assets/img/main/chromedino.png",
     "sizeBytes": 61444
   },
@@ -356,7 +356,7 @@ window.__12AM_GAMES__ = [
   },
   {
     "title": "Crazy Cattle",
-    "file": "https://cdn.jsdelivr.net/gh/s0n-1m-cr1n3/sc13nc3@latest/assets/html/main/crazycattle.html",
+    "file": "https://cdn.jsdelivr.net/gh/CoolDude2349/Offline-HTML-Games-Pack@master/offline/crazy-cattle-3D.html",
     "img": "https://cdn.jsdelivr.net/gh/s0n-1m-cr1n3/sc13nc3@latest/assets/img/main/crazycattle3d.png",
     "sizeBytes": 92608
   },
@@ -380,31 +380,31 @@ window.__12AM_GAMES__ = [
   },
   {
     "title": "Eaglercraft 1.12 (WASM)",
-    "file": "https://cdn.jsdelivr.net/gh/s0n-1m-cr1n3/sc13nc3/assets/html/main/wasm112.html",
+    "file": "https://cdn.jsdelivr.net/gh/CoolDude2349/Offline-HTML-Games-Pack@master/offline/1.12_WASM.html",
     "img": "https://cdn.jsdelivr.net/gh/s0n-1m-cr1n3/sc13nc3/assets/img/main/112.png",
     "sizeBytes": 15059511
   },
   {
     "title": "EaglerCraft 1.8.8 (JS)",
-    "file": "https://cdn.jsdelivr.net/gh/s0n-1m-cr1n3/sc13nc3/assets/html/main/js18.html",
+    "file": "https://cdn.jsdelivr.net/gh/CoolDude2349/Offline-HTML-Games-Pack@master/offline/1.8.html",
     "img": "https://cdn.jsdelivr.net/gh/s0n-1m-cr1n3/sc13nc3/assets/img/main/188.png",
     "sizeBytes": 13492223
   },
   {
     "title": "EaglerCraft 1.8.8 (WASM)",
-    "file": "https://cdn.jsdelivr.net/gh/s0n-1m-cr1n3/sc13nc3/assets/html/main/wasm18.html",
+    "file": "https://cdn.jsdelivr.net/gh/CoolDude2349/Offline-HTML-Games-Pack@master/offline/1.8_WASM.html",
     "img": "https://cdn.jsdelivr.net/gh/s0n-1m-cr1n3/sc13nc3/assets/img/main/188.png",
     "sizeBytes": 11330911
   },
   {
     "title": "EaglerCraft Alpha 1.2.6",
-    "file": "https://cdn.jsdelivr.net/gh/s0n-1m-cr1n3/sc13nc3/assets/html/main/alpha126.html",
+    "file": "https://cdn.jsdelivr.net/gh/CoolDude2349/Offline-HTML-Games-Pack@master/offline/Alpha_1.2.6.html",
     "img": "https://cdn.jsdelivr.net/gh/s0n-1m-cr1n3/sc13nc3/assets/img/main/126.png",
     "sizeBytes": 5396837
   },
   {
     "title": "EaglerCraft Beta 1.3_01 (JS)",
-    "file": "https://cdn.jsdelivr.net/gh/s0n-1m-cr1n3/sc13nc3/assets/html/main/js13.html",
+    "file": "https://cdn.jsdelivr.net/gh/CoolDude2349/Offline-HTML-Games-Pack@master/offline/Beta_1.3.html",
     "img": "https://cdn.jsdelivr.net/gh/s0n-1m-cr1n3/sc13nc3/assets/img/main/13.png",
     "sizeBytes": 2343738
   },
@@ -446,7 +446,7 @@ window.__12AM_GAMES__ = [
   },
   {
     "title": "Geometry Dash (Web Port)",
-    "file": "https://cdn.jsdelivr.net/gh/s0n-1m-cr1n3/sc13nc3@latest/assets/html/main/actualgd.html",
+    "file": "https://cdn.jsdelivr.net/gh/CoolDude2349/Offline-HTML-Games-Pack@master/offline/geometry-dash.html",
     "img": "https://cdn.jsdelivr.net/gh/s0n-1m-cr1n3/sc13nc3@latest/assets/img/main/actualgd.png",
     "sizeBytes": 53332
   },
@@ -470,7 +470,7 @@ window.__12AM_GAMES__ = [
   },
   {
     "title": "Granny 2",
-    "file": "https://cdn.jsdelivr.net/gh/s0n-1m-cr1n3/sc13nc3@latest/assets/html/main/granny2.html",
+    "file": "https://cdn.jsdelivr.net/gh/CoolDude2349/Offline-HTML-Games-Pack@master/offline/granny-2.html",
     "img": "https://cdn.jsdelivr.net/gh/s0n-1m-cr1n3/sc13nc3@latest/assets/img/main/grannychapter2.png",
     "sizeBytes": 47178668
   },
@@ -488,7 +488,7 @@ window.__12AM_GAMES__ = [
   },
   {
     "title": "Impossible Quiz",
-    "file": "https://cdn.jsdelivr.net/gh/s0n-1m-cr1n3/sc13nc3@latest/assets/html/main/impossiblequiz.html",
+    "file": "https://cdn.jsdelivr.net/gh/CoolDude2349/Offline-HTML-Games-Pack@master/offline/the-impossible-quiz.html",
     "img": "https://cdn.jsdelivr.net/gh/s0n-1m-cr1n3/sc13nc3@latest/assets/img/main/impossiblequiz.png",
     "sizeBytes": 8601869
   },
@@ -542,31 +542,31 @@ window.__12AM_GAMES__ = [
   },
   {
     "title": "Ragdoll Archers",
-    "file": "https://cdn.jsdelivr.net/gh/s0n-1m-cr1n3/sc13nc3@latest/assets/html/main/ragdoll.html",
+    "file": "https://cdn.jsdelivr.net/gh/CoolDude2349/Offline-HTML-Games-Pack@master/offline/ragdoll-archers.htm",
     "img": "https://cdn.jsdelivr.net/gh/s0n-1m-cr1n3/sc13nc3@latest/assets/img/main/ragdollarchers.png",
     "sizeBytes": 7655821
   },
   {
     "title": "Snow Rider 3D",
-    "file": "https://cdn.jsdelivr.net/gh/s0n-1m-cr1n3/sc13nc3@latest/assets/html/main/snowrider.html",
+    "file": "https://cdn.jsdelivr.net/gh/CoolDude2349/Offline-HTML-Games-Pack@master/offline/snow-rider.htm",
     "img": "https://cdn.jsdelivr.net/gh/s0n-1m-cr1n3/sc13nc3@latest/assets/img/main/snowrider.png",
     "sizeBytes": 98326
   },
   {
     "title": "Soccer Random",
-    "file": "https://cdn.jsdelivr.net/gh/s0n-1m-cr1n3/sc13nc3@latest/assets/html/main/soccerrandom.html",
+    "file": "https://cdn.jsdelivr.net/gh/CoolDude2349/Offline-HTML-Games-Pack@master/offline/soccer-random.htm",
     "img": "https://cdn.jsdelivr.net/gh/s0n-1m-cr1n3/sc13nc3@latest/assets/img/main/soccerrandom.png",
     "sizeBytes": 1500000
   },
   {
     "title": "Soccer Bros",
-    "file": "https://cdn.jsdelivr.net/gh/s0n-1m-cr1n3/sc13nc3/assets/html/main/soccerbros.html",
+    "file": "https://cdn.jsdelivr.net/gh/CoolDude2349/Offline-HTML-Games-Pack@master/offline/soccer-bros.html",
     "img": "https://cdn.jsdelivr.net/gh/s0n-1m-cr1n3/sc13nc3/assets/img/main/soccerbros.png",
     "sizeBytes": 870702
   },
   {
     "title": "Space Waves",
-    "file": "https://cdn.jsdelivr.net/gh/s0n-1m-cr1n3/sc13nc3@latest/assets/html/main/spacewaves.html",
+    "file": "https://cdn.jsdelivr.net/gh/CoolDude2349/Offline-HTML-Games-Pack@master/offline/space-waves.html",
     "img": "https://cdn.jsdelivr.net/gh/s0n-1m-cr1n3/sc13nc3@latest/assets/img/main/spacewaves.png",
     "sizeBytes": 9603566
   },
@@ -578,13 +578,13 @@ window.__12AM_GAMES__ = [
   },
   {
     "title": "Subway Surfers",
-    "file": "https://cdn.jsdelivr.net/gh/s0n-1m-cr1n3/sc13nc3@latest/assets/html/main/subway.html",
+    "file": "https://cdn.jsdelivr.net/gh/CoolDude2349/Offline-HTML-Games-Pack@master/offline/subway-surfers-san-francisco.html",
     "img": "https://cdn.jsdelivr.net/gh/s0n-1m-cr1n3/sc13nc3@latest/assets/img/main/subwaysurfers.png",
     "sizeBytes": 261298
   },
   {
     "title": "The World's Hardest Game",
-    "file": "https://cdn.jsdelivr.net/gh/s0n-1m-cr1n3/sc13nc3@latest/assets/html/main/hardestgame.html",
+    "file": "https://cdn.jsdelivr.net/gh/CoolDude2349/Offline-HTML-Games-Pack@master/offline/worlds-hardest-game.html",
     "img": "https://cdn.jsdelivr.net/gh/s0n-1m-cr1n3/sc13nc3@latest/assets/img/main/theworldshardestgame.png",
     "sizeBytes": 976034
   },
