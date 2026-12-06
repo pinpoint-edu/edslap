@@ -65,8 +65,21 @@
     }
 
     function getActivePageId() {
-        const path = (window.location.pathname || '').toLowerCase();
-        const href = (window.location.href || '').toLowerCase();
+        let path = (window.location.pathname || '').toLowerCase();
+        let href = (window.location.href || '').toLowerCase();
+        if (path === 'srcdoc' || href === 'about:srcdoc') {
+            try {
+                const parentHash = (window.parent && window.parent.location && window.parent.location.hash || '').replace(/^#/, '').toLowerCase();
+                if (parentHash) {
+                    path = '/' + parentHash.split(/[?#]/)[0];
+                    href = path;
+                } else if (document.getElementById('settings-sidebar')) {
+                    return 'settings';
+                } else {
+                    return 'dashboard';
+                }
+            } catch (e) {}
+        }
         const cleanName = path.split('/').filter(Boolean).pop() || '';
         const base = cleanName.replace(/\.html$/, '');
 
@@ -447,10 +460,11 @@
     function setupSettingsSecondaryDock() {
         const cleanName = (window.location.pathname || '').split('/').filter(Boolean).pop() || '';
         const base = cleanName.replace(/\.html$/, '');
+        const isSettingsPage = base === 'settings' || getActivePageId() === 'settings' || Boolean(document.getElementById('settings-sidebar'));
 
         let secondDock = document.getElementById('settings-floating-dock');
 
-        if (base !== 'settings') {
+        if (!isSettingsPage) {
             if (secondDock) secondDock.remove();
             return;
         }
