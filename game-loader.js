@@ -425,9 +425,9 @@ function prepareGameHtml(html, fileUrl) {
   // Rewrite Ruffle scripts to self-hosted /textbooks/ruffle/ruffle.js (avoids broken 404 chunks on GitHub Pages)
   html = html.replace(/<script[^>]*src=["'](?:[^"']*\/)?ruffle\/ruffle\.js(?:[?#][^"']*)?["'][^>]*>\s*<\/script>/gi, `<script src="${ruffleScriptSrc}"><\/script>`);
 
-  // Games that ship their own Ruffle build (e.g. quiz/ruffle.js) must load chunks next to that script,
-  // so only force our self-hosted publicPath when the loader substituted its own ruffle.js.
-  const usesCustomRuffle = /<script[^>]*src=["'][^"']*ruffle[^"']*\.js/i.test(html) && html.indexOf(ruffleScriptSrc) === -1;
+  // Games that ship their own Ruffle build (external or inline bundled zip like bloonsTD2/3) must load chunks from their own bundle,
+  // so only force our CDN publicPath when the loader substituted its own ruffle.js.
+  const usesCustomRuffle = (/<script[^>]*src=["'][^"']*ruffle[^"']*\.js/i.test(html) || /core\.ruffle\.[a-f0-9]+\.js|window\.RufflePlayer\s*instanceof/i.test(html)) && html.indexOf(ruffleScriptSrc) === -1;
 
   // Fix Awesome Tanks and similar bundled game missing asset errors
   html = html.replace(
@@ -660,7 +660,8 @@ function prepareGameHtml(html, fileUrl) {
     '            if (_needsDirectProxy(abs)) {',
     '              return _origFetch.call(this, _proxyBase + encodeURIComponent(abs), init);',
     '            }',
-    '            return _origFetch.call(this, (typeof input === "string" || input instanceof URL) ? abs : input, init).then(function(res) {',
+    '            var _fetchInput = (typeof input === "string" || input instanceof URL) ? abs : ((input && abs !== url) ? new Request(abs, input) : input);',
+    '            return _origFetch.call(this, _fetchInput, init).then(function(res) {',
     '              if (_proxyBase && (res.status === 403 || res.status === 404)) {',
     '                return _origFetch.call(window, _proxyBase + encodeURIComponent(abs), init);',
     '              }',
