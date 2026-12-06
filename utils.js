@@ -1,15 +1,4 @@
-        import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-        import { getFirestore, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-        import { firebaseConfig } from "./firebase-config.js"; 
-
-        // Initialize primary app safely
-        let app;
-        if (!getApps().length) {
-            app = initializeApp(firebaseConfig);
-        } else {
-            app = getApp();
-        }
-        const db = getFirestore(app);
+        // Local-only utils (Firebase/auth removed for edslap)
 
         /**
          * Syncs the user's Google profile picture URL to their Supabase profile.

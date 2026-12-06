@@ -1,15 +1,8 @@
-        import { supabaseConfig } from "./supabase-config.js";
-        import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
-        
         // --- Import Site Mapping ---
         import { siteMapping } from "./site-mapping.js";
 
-        // --- Supabase Client (Reuse global instance if available) ---
-        let supabase = window.supabase;
-        if (!supabase) {
-            supabase = createClient(supabaseConfig.url, supabaseConfig.anonKey);
-            window.supabase = supabase;
-        }
+        // Local-only mode (no Supabase/auth backend in edslap)
+        let supabase = window.supabase || null;
 
         function escapeHtml(str) {
             if (str === null || str === undefined) return '';
@@ -4675,12 +4668,13 @@
                 } catch(e) {}
             }
 
-            // If neither active, show modal popup
-            handleUser(null);
+            // Local-only mode: initialize settings directly without auth modal
+            handleUser({
+                id: 'local_user',
+                email: 'local@edslap.local',
+                user_metadata: { full_name: 'Local User', global_name: 'Local User' }
+            }, 'device');
         }
         
-        // Use a short timeout to allow the rest of the script to run before auth check
-        setTimeout(() => { initializeAuth(); }, 100);
-        
-        // Use a short timeout to allow the rest of the script to run before auth check
+        // Use a short timeout to allow the rest of the script to run before init
         setTimeout(() => { initializeAuth(); }, 100);
