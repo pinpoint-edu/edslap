@@ -413,9 +413,12 @@ function prepareGameHtml(html, fileUrl) {
   html = html.replace(/<script\b[^>]*>\s*if\s*\(\s*window\.top\s*===\s*window\.self\s*\)[\s\S]*?<\/script>/gi, '');
   html = html.replace(/<head\b[^>]*>\s*<title>\s*Your Website Title\s*<\/title>[\s\S]*?<\/head>/gi, '');
 
-  // Strip dead blob scripts, Poki/IMA SDKs, GameLoader helpers & wrappers
+  // Strip dead blob scripts, Poki/IMA SDKs, GameLoader helpers & legacy tab-disguiser refs
   html = html.replace(/<script[^>]*src=["']blob:https?:[^"']*["'][^>]*>\s*<\/script>/gi, '');
-  html = html.replace(/<script[^>]*src=["'][^"']*(?:all\.js|settings\/js\/index\.js|\/vs\/gameloader-helper\.js|poki-sdk|imasdk\.googleapis\.com)[^"']*["'][^>]*>\s*<\/script>/gi, '');
+  html = html.replace(/<script[^>]*src=["'][^"']*(?:all\.js|settings\/js\/index\.js|\/vs\/gameloader-helper\.js|poki-sdk|imasdk\.googleapis\.com|tab-disguiser\.js)[^"']*["'][^>]*>\s*<\/script>/gi, '');
+
+  // Guard single-file bundled games (e.g. PolyTrack) where rewriteURL(undefined) throws TypeError
+  html = html.replace(/function\s+rewriteURL\s*\(\s*original\s*\)\s*\{/g, 'function rewriteURL(original) { if (typeof original !== "string") return original;');
 
   // Rewrite Ruffle scripts to self-hosted /textbooks/ruffle/ruffle.js (avoids broken 404 chunks on GitHub Pages)
   html = html.replace(/<script[^>]*src=["'](?:[^"']*\/)?ruffle\/ruffle\.js(?:[?#][^"']*)?["'][^>]*>\s*<\/script>/gi, `<script src="${ruffleScriptSrc}"><\/script>`);
