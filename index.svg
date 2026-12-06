@@ -33,7 +33,6 @@
             var base = selfUrl.origin + selfUrl.pathname.slice(0, selfUrl.pathname.lastIndexOf('/') + 1);
             var isJsDelivr = /(^|\.)jsdelivr\.net$/i.test(selfUrl.host);
             var cfg = {
-              siteUrl: 'https://twelveam.broshan.com.np',
               base: base,
               entry: 'dashboard.html',
               cdnOrigin: isJsDelivr ? selfUrl.origin : null,
@@ -49,9 +48,7 @@
               var SELF_HOST = cfg.selfHost;
               var JSDELIVR_HOST_RE = /^[a-z0-9-]+\.jsdelivr\.net$/i;
               var JSDELIVR_URL_RE = /https?:\/\/[a-z0-9-]+\.jsdelivr\.net(?=\/)/gi;
-              var API = ['/api/', '/music-api/', '/tglsc-proxy/', '/assets/', '/textbooks/', '/share'];
               window.__GAS_LAUNCHER__ = true;
-              window.__12AM_SITE_URL__ = cfg.siteUrl;
               window.__12AM_CDN_ORIGIN__ = cfg.cdnOrigin;
 
               function rewriteCdnStr(str) {
@@ -104,8 +101,11 @@
                     sub = path;
                   }
 
-                  for (var i = 0; i < API.length; i++) {
-                    if (sub.indexOf(API[i]) === 0) return cfg.siteUrl + sub + a.search;
+                  if (sub.indexOf('/textbooks/ruffle/') === 0) {
+                    return (CDN_ORIGIN || BASE_URL.origin) + '/npm/@ruffle-rs/ruffle@nightly/' + sub.slice('/textbooks/ruffle/'.length) + a.search;
+                  }
+                  if (sub.indexOf('/textbooks/') === 0) {
+                    return 'https://raw.githubusercontent.com/pinpoint-edu/assets/main' + sub + a.search;
                   }
                   return BASE + sub.slice(1) + a.search + a.hash;
                 } catch (e) {

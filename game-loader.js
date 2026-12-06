@@ -15,13 +15,10 @@ let activeMirror = (typeof window !== 'undefined' && window.__12AM_CDN_ORIGIN__)
   : CDN_MIRRORS[0];
 
 function getBackendOrigin() {
-  if (typeof window !== 'undefined' && window.__12AM_SITE_URL__) {
-    return window.__12AM_SITE_URL__;
-  }
   if (typeof window !== 'undefined' && window.location && window.location.origin && window.location.origin !== 'null' && !/jsdelivr\.net$/i.test(window.location.host || '')) {
     return window.location.origin;
   }
-  return 'https://twelveam.broshan.com.np';
+  return '';
 }
 
 // --- IndexedDB Storage for Offline Games ---
@@ -264,17 +261,19 @@ async function fetchGameHtml(file) {
       } catch (e) {}
     }
 
-    // Try via our local proxy on school Chromebooks (keeping real upstream URL as resolvedUrl for <base href>)
-    for (const tryUrl of urlsToTry) {
-      try {
-        const proxyRes = await fetch(`${hostOrigin}/api/proxy?url=${encodeURIComponent(tryUrl)}`);
-        if (proxyRes.ok) {
-          const text = await proxyRes.text();
-          if (!text.includes('404: Not Found') && text.length > 50) {
-            return { html: text, resolvedUrl: tryUrl };
+    // Try via our local proxy only when a backend origin exists
+    if (hostOrigin) {
+      for (const tryUrl of urlsToTry) {
+        try {
+          const proxyRes = await fetch(`${hostOrigin}/api/proxy?url=${encodeURIComponent(tryUrl)}`);
+          if (proxyRes.ok) {
+            const text = await proxyRes.text();
+            if (!text.includes('404: Not Found') && text.length > 50) {
+              return { html: text, resolvedUrl: tryUrl };
+            }
           }
-        }
-      } catch (e) {}
+        } catch (e) {}
+      }
     }
 
     throw new Error('Could not fetch game from ' + file);
@@ -343,21 +342,23 @@ async function fetchGameHtml(file) {
       }
     }
 
-    // 3. Fallback to our internal serverless proxy for school Chromebooks (preserve upstream resolvedUrl)
-    const proxyFallbacks = [
-      'https://raw.githubusercontent.com/' + primaryRepo.replace(/@[^/]+\//, '/main/') + fetchFile,
-      'https://raw.githubusercontent.com/' + fallbackRepo.replace(/@[^/]+\//, '/main/') + fetchFile
-    ];
-    for (const upstreamUrl of proxyFallbacks) {
-      try {
-        const pRes = await fetch(`${hostOrigin}/api/proxy?url=${encodeURIComponent(upstreamUrl)}`);
-        if (pRes.ok) {
-          const text = await pRes.text();
-          if (!text.includes('404: Not Found') && text.length > 50) {
-            return { html: text, resolvedUrl: upstreamUrl };
+    // 3. Fallback to internal serverless proxy only when a backend origin exists
+    if (hostOrigin) {
+      const proxyFallbacks = [
+        'https://raw.githubusercontent.com/' + primaryRepo.replace(/@[^/]+\//, '/main/') + fetchFile,
+        'https://raw.githubusercontent.com/' + fallbackRepo.replace(/@[^/]+\//, '/main/') + fetchFile
+      ];
+      for (const upstreamUrl of proxyFallbacks) {
+        try {
+          const pRes = await fetch(`${hostOrigin}/api/proxy?url=${encodeURIComponent(upstreamUrl)}`);
+          if (pRes.ok) {
+            const text = await pRes.text();
+            if (!text.includes('404: Not Found') && text.length > 50) {
+              return { html: text, resolvedUrl: upstreamUrl };
+            }
           }
-        }
-      } catch (e) {}
+        } catch (e) {}
+      }
     }
   }
 
@@ -387,9 +388,8 @@ function normalizeGitBaseUrl(url) {
 function prepareGameHtml(html, fileUrl) {
   const cleanUrl = fileUrl.split(/[?#]/)[0];
   const hostOrigin = getBackendOrigin();
-  const ruffleScriptSrc = hostOrigin
-    ? (hostOrigin + '/textbooks/ruffle/ruffle.js')
-    : 'https://raw.githubusercontent.com/pinpoint-edu/12am/main/textbooks/ruffle/ruffle.js';
+  const ruffleBase = `${activeMirror}/npm/@ruffle-rs/ruffle@nightly/`;
+  const ruffleScriptSrc = ruffleBase + 'ruffle.js';
   let base = cleanUrl.replace(/[^/]*$/, '');
   if (!base.endsWith('/')) base += '/';
   base = normalizeGitBaseUrl(base);
@@ -488,9 +488,9 @@ function prepareGameHtml(html, fileUrl) {
     'window.__12amStrongdogShimInstalled = true;',
     'var HOST_ORIGIN = ' + JSON.stringify(hostOrigin) + ';',
     'var _gameBaseHref = ' + JSON.stringify(base) + ';',
-    'var _proxyBase = (HOST_ORIGIN || "") + "/api/proxy?url=";',
+    'var _proxyBase = HOST_ORIGIN ? (HOST_ORIGIN + "/api/proxy?url=") : "";',
     'var _ruffleSrc = ' + JSON.stringify(ruffleScriptSrc) + ';',
-    'var _rufflePublicPath = HOST_ORIGIN ? (HOST_ORIGIN + "/textbooks/ruffle/") : "https://raw.githubusercontent.com/pinpoint-edu/12am/main/textbooks/ruffle/";',
+    'var _rufflePublicPath = ' + JSON.stringify(ruffleBase) + ';',
     'try {',
     '  window.RufflePlayer = window.RufflePlayer || {};',
     '  var _ruffleCfg = { base: _gameBaseHref, autoplay: "on", unmuteOverlay: "visible" };',
@@ -624,6 +624,7 @@ function prepareGameHtml(html, fileUrl) {
     '  var _emptySwfBytes = new Uint8Array([0x46,0x57,0x53,0x09,0x19,0x00,0x00,0x00,0x78,0x00,0x05,0x5f,0x00,0x00,0x0f,0xa0,0x00,0x00,0x0c,0x01,0x00,0x40,0x00,0x00,0x00]);',
     '  var _emptySwfDataUri = "data:application/x-shockwave-flash;base64,RldTCRkAAAB4AAVfAAAPoAAADAEAQAAAAA==";',
     '  var _needsDirectProxy = function(abs) {',
+    '    if (!_proxyBase) return false;',
     '    if (HOST_ORIGIN && abs.indexOf(HOST_ORIGIN) === 0) return false;',
     '    // cdn.statically.io and raw.githubusercontent.com have CORS (*) and no 4.5MB Vercel proxy limit',
     '    if (abs.indexOf("cdn.statically.io/") !== -1 || abs.indexOf("raw.githubusercontent.com/") !== -1) return false;',
@@ -650,8 +651,8 @@ function prepareGameHtml(html, fileUrl) {
     '            if (_needsDirectProxy(abs)) {',
     '              return _origFetch.call(this, _proxyBase + encodeURIComponent(abs), init);',
     '            }',
-    '            return _origFetch.call(this, typeof input === "string" ? abs : input, init).then(function(res) {',
-    '              if (res.status === 403 || res.status === 404) {',
+    '            return _origFetch.call(this, (typeof input === "string" || input instanceof URL) ? abs : input, init).then(function(res) {',
+    '              if (_proxyBase && (res.status === 403 || res.status === 404)) {',
     '                return _origFetch.call(window, _proxyBase + encodeURIComponent(abs), init);',
     '              }',
     '              var cl = parseInt((res.headers && res.headers.get("content-length")) || "0", 10);',
@@ -660,7 +661,7 @@ function prepareGameHtml(html, fileUrl) {
     '                var lt = document.getElementById("loading-text");',
     '                if (lt) lt.textContent = "LOADING... (" + _partDone + " parts" + (_partBytes > 0 ? " • " + Math.round(_partBytes / 1048576) + " MB" : "") + ")";',
     '              }',
-    '              if (cl > 0 && cl < 512) {',
+    '              if (_proxyBase && cl > 0 && cl < 512) {',
     '                return res.clone().text().then(function(txt) {',
     '                  if (txt.indexOf("version https://git-lfs.github.com/spec/v1") === 0) {',
     '                    return _origFetch.call(window, _proxyBase + encodeURIComponent(abs), init);',
@@ -669,8 +670,9 @@ function prepareGameHtml(html, fileUrl) {
     '                });',
     '              }',
     '              return res;',
-    '            }).catch(function() {',
-    '              return _origFetch.call(window, _proxyBase + encodeURIComponent(abs), init);',
+    '            }).catch(function(err) {',
+    '              if (_proxyBase) return _origFetch.call(window, _proxyBase + encodeURIComponent(abs), init);',
+    '              throw err;',
     '            });',
     '          }',
     '        } catch(e) {}',
