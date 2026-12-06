@@ -104,7 +104,7 @@
                   if (sub.indexOf('/textbooks/ruffle/') === 0) {
                     return (CDN_ORIGIN || BASE_URL.origin) + '/npm/@ruffle-rs/ruffle@nightly/' + sub.slice('/textbooks/ruffle/'.length) + a.search;
                   }
-                  if (sub.indexOf('/textbooks/') === 0) {
+                  if (sub.indexOf('/textbooks/') === 0 && !/^\/textbooks\/(?:Soundboard\.html|superhot\.html|happy-wheels\.(?:html|swf)|tetris\.html|tetrominoes\/)/i.test(sub)) {
                     return 'https://raw.githubusercontent.com/pinpoint-edu/assets/main' + sub + a.search;
                   }
                   return BASE + sub.slice(1) + a.search + a.hash;

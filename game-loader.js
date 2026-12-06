@@ -299,7 +299,7 @@ async function fetchGameHtml(file) {
           if (!text.includes('Package size exceeded') && !text.includes('limit of 20 MB') && !text.includes('404: Not Found') && !text.trim().startsWith('{"status": 4')) {
             let localResolved = fetchFile;
             try {
-              localResolved = new URL(fetchFile, window.location.href).href;
+              localResolved = new URL(fetchFile, document.baseURI || window.location.href).href;
             } catch (e) {}
             return { html: text, resolvedUrl: localResolved };
           }
