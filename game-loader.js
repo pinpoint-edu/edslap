@@ -423,9 +423,10 @@ function prepareGameHtml(html, fileUrl) {
   }
 
   // Guard single-file bundled games (e.g. PolyTrack) where rewriteURL(undefined) or new URL(u, "about:srcdoc") throws
-  html = html.replace(/function\s+rewriteURL\s*\(\s*original\s*\)\s*\{/g, 'function rewriteURL(original) { if (typeof original !== "string") return original;');
-  html = html.replace(/new\s+URL\s*\(\s*([^,)]+)\s*,\s*(?:window\.)?location\.href\s*\)/g, 'new URL($1, (document.baseURI && document.baseURI !== "about:srcdoc") ? document.baseURI : "https://localhost/")');
-  html = html.replace(/(publicPath\s*:\s*)(?:[a-zA-Z0-9_$.]+\s*\+\s*)?(["'])[^"']*ruffle\/?\2/gi, `$1"${ruffleBase}"`);
+  // Use single quotes so we never break double-quoted document.write("...") strings (e.g. Bloons TD)
+  html = html.replace(/function\s+rewriteURL\s*\(\s*original\s*\)\s*\{/g, "function rewriteURL(original) { if (typeof original !== 'string') return original;");
+  html = html.replace(/new\s+URL\s*\(\s*([^,)]+)\s*,\s*(?:window\.)?location\.href\s*\)/g, "new URL($1, (document.baseURI && document.baseURI !== 'about:srcdoc') ? document.baseURI : 'https://localhost/')");
+  html = html.replace(/(publicPath\s*:\s*)(?:[a-zA-Z0-9_$.]+\s*\+\s*)?(["'])[^"']*ruffle\/?\2/gi, `$1$2${ruffleBase}$2`);
 
   // Rewrite Ruffle scripts to self-hosted /textbooks/ruffle/ruffle.js (avoids broken 404 chunks on GitHub Pages)
   html = html.replace(/<script[^>]*src=["'](?:[^"']*\/)?ruffle\/ruffle\.js(?:[?#][^"']*)?["'][^>]*>\s*<\/script>/gi, `<script src="${ruffleScriptSrc}"><\/script>`);
