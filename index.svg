@@ -14,27 +14,82 @@
             width: 100%;
             height: 100%;
             background: #040404;
+            color: #ffffff;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
             overflow: hidden;
           }
           #app {
             border: 0;
             width: 100%;
             height: 100%;
-            display: block;
+            display: none;
             background: #040404;
+          }
+          #cloak-prompt {
+            position: fixed;
+            inset: 0;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            background: radial-gradient(circle at 50% 35%, rgba(255, 136, 0, 0.16), #040404 65%);
+            cursor: pointer;
+            text-align: center;
+            padding: 24px;
+            user-select: none;
+          }
+          #cloak-prompt h2 {
+            margin: 0;
+            font-size: 1.35rem;
+            font-weight: 500;
+            letter-spacing: -0.01em;
+          }
+          #cloak-prompt p {
+            margin: 0;
+            font-size: 0.9rem;
+            color: #a1a1aa;
+          }
+          #cloak-btn {
+            margin-top: 6px;
+            padding: 12px 26px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 136, 0, 0.55);
+            background: rgba(255, 136, 0, 0.16);
+            color: #ff8800;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+          }
+          #inline-fallback {
+            margin-top: 10px;
+            background: none;
+            border: 0;
+            color: #71717a;
+            font-size: 0.8rem;
+            text-decoration: underline;
+            cursor: pointer;
           }
         /*]]>*/</style>
       </head>
       <body>
         <iframe id="app" allow="fullscreen; autoplay; clipboard-read; clipboard-write; gamepad; microphone; camera; encrypted-media; web-share"></iframe>
+        <div id="cloak-prompt">
+          <h2>Opening in about:blank</h2>
+          <p>Popup was blocked — click anywhere to launch in a cloaked tab.</p>
+          <button id="cloak-btn" type="button">Launch about:blank</button>
+          <button id="inline-fallback" type="button">Open here instead</button>
+        </div>
         <script>//<![CDATA[
           (function () {
             var selfUrl = new URL(location.href);
             var base = selfUrl.origin + selfUrl.pathname.slice(0, selfUrl.pathname.lastIndexOf('/') + 1);
             var isJsDelivr = /(^|\.)jsdelivr\.net$/i.test(selfUrl.host);
+            var initialHash = location.hash ? location.hash.slice(1) : '';
             var cfg = {
               base: base,
               entry: 'dashboard.html',
+              initial: initialHash || 'dashboard.html',
               cdnOrigin: isJsDelivr ? selfUrl.origin : null,
               selfHost: selfUrl.host
             };
@@ -56,7 +111,7 @@
                 return str.replace(JSDELIVR_URL_RE, CDN_ORIGIN);
               }
 
-              // Fallback storage if partitioned/blocked
+              // Fallback storage if partitioned/blocked in about:blank
               ['localStorage', 'sessionStorage'].forEach(function (name) {
                 try {
                   window[name].getItem('__t');
@@ -80,7 +135,7 @@
                 return false;
               }
 
-              // Map any URL the page builds -> current jsDelivr subdomain (or API backend)
+              // Map any URL the page builds -> current jsDelivr subdomain
               function fix(u) {
                 try {
                   var raw = String(u);
@@ -95,7 +150,6 @@
                   if (path.indexOf(ROOT) === 0) {
                     sub = '/' + path.slice(ROOT.length);
                   } else if (path.indexOf('/gh/') === 0 || path.indexOf('/npm/') === 0 || path.indexOf('/combine/') === 0) {
-                    // External jsDelivr package/repo: force it onto the current subdomain
                     return (CDN_ORIGIN || a.origin) + path + a.search + a.hash;
                   } else {
                     sub = path;
@@ -173,7 +227,6 @@
                 return _sa.call(this, n, v);
               };
 
-              // Rewrite hardcoded cdn.jsdelivr.net URLs inside dynamically inserted HTML (e.g. game cards)
               if (CDN_ORIGIN) {
                 var innerDesc = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
                 if (innerDesc && innerDesc.set) {
@@ -192,7 +245,6 @@
                 }
               }
 
-              // ---- Navigation: hand every page change to the SVG shell ----
               function go(u) { parent.__gasLoad(fix(new URL(String(u), document.baseURI || BASE).href)); }
               window.__gasNavigate = go;
 
@@ -232,102 +284,150 @@
               }
             }
 
-            // ============ Runs in the SVG shell. One iframe per page. ============
-            var frame = document.getElementById('app');
-            var svgTitle = document.querySelector('svg > title');
-            var current = null;
-            var JSDELIVR_URL_RE = /https?:\/\/[a-z0-9-]+\.jsdelivr\.net(?=\/)/gi;
+            // ============ Runs in the about:blank (or fallback SVG) shell ============
+            function shellMain(cfg, shimSrc) {
+              var frame = document.getElementById('app');
+              if (frame) frame.style.display = 'block';
+              var svgTitle = document.querySelector('svg > title');
+              var current = null;
+              var JSDELIVR_URL_RE = /https?:\/\/[a-z0-9-]+\.jsdelivr\.net(?=\/)/gi;
 
-            function pageUrl(u) {
-              var a;
-              try { a = new URL(u, current || cfg.base); } catch (e) { return null; }
-              if (cfg.cdnOrigin && /^[a-z0-9-]+\.jsdelivr\.net$/i.test(a.host)) {
-                a = new URL(cfg.cdnOrigin + a.pathname + a.search + a.hash);
+              function pageUrl(u) {
+                var a;
+                try { a = new URL(u, current || cfg.base); } catch (e) { return null; }
+                if (cfg.cdnOrigin && /^[a-z0-9-]+\.jsdelivr\.net$/i.test(a.host)) {
+                  a = new URL(cfg.cdnOrigin + a.pathname + a.search + a.hash);
+                }
+                if (a.href.indexOf(cfg.base) !== 0) return null;
+                var p = a.pathname;
+                var last = p.split('/').pop();
+                if (/\/$/.test(p)) p += cfg.entry;
+                else if (!/\.[a-z0-9]+$/i.test(last)) p += '.html';
+                else if (!/\.html?$/i.test(last)) return null;
+                if (/\/(?:index|authentication|proxy|legal|404)\.html$/i.test(p)) {
+                  p = p.replace(/[^/]+$/, cfg.entry);
+                }
+                a.pathname = p;
+                return a;
               }
-              if (a.href.indexOf(cfg.base) !== 0) return null;
-              var p = a.pathname;
-              var last = p.split('/').pop();
-              if (/\/$/.test(p)) p += cfg.entry;
-              else if (!/\.[a-z0-9]+$/i.test(last)) p += '.html';
-              else if (!/\.html?$/i.test(last)) return null;
-              if (/\/(?:index|authentication|proxy|legal|404)\.html$/i.test(p)) {
-                p = p.replace(/[^/]+$/, cfg.entry);
+
+              function build(html, a) {
+                if (cfg.cdnOrigin) {
+                  html = html.replace(JSDELIVR_URL_RE, cfg.cdnOrigin);
+                }
+                var dir = a.href.slice(0, a.href.lastIndexOf('/') + 1);
+                var inject = '<base href="' + dir + '"><script>(' + shimSrc + ')(' + JSON.stringify(cfg) + ')<\/script>';
+                return /<head[^>]*>/i.test(html)
+                  ? html.replace(/<head[^>]*>/i, function (m) { return m + inject; })
+                  : inject + html;
               }
-              a.pathname = p;
-              return a;
-            }
 
-            function build(html, a) {
-              if (cfg.cdnOrigin) {
-                html = html.replace(JSDELIVR_URL_RE, cfg.cdnOrigin);
+              function showError(msg) {
+                frame.srcdoc =
+                  '<body style="background:#040404;color:#e8eaf0;font-family:system-ui;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;text-align:center">' +
+                  '<div><h3>Couldn\'t load page</h3><p style="opacity:.6">' + String(msg || 'Unknown error') + '</p>' +
+                  '<button onclick="parent.__gasReload()" style="padding:10px 18px;border-radius:10px;border:0;background:#ff8800;color:#fff;cursor:pointer">Retry</button></div></body>';
               }
-              var dir = a.href.slice(0, a.href.lastIndexOf('/') + 1);
-              var inject = '<base href="' + dir + '"><script>(' + frameShim.toString() + ')(' + JSON.stringify(cfg) + ')<\/script>';
-              return /<head[^>]*>/i.test(html)
-                ? html.replace(/<head[^>]*>/i, function (m) { return m + inject; })
-                : inject + html;
-            }
 
-            function showError(msg) {
-              frame.srcdoc =
-                '<body style="background:#040404;color:#e8eaf0;font-family:system-ui;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;text-align:center">' +
-                '<div><h3>Couldn\'t load page</h3><p style="opacity:.6">' + String(msg || 'Unknown error') + '</p>' +
-                '<button onclick="parent.__gasReload()" style="padding:10px 18px;border-radius:10px;border:0;background:#ff8800;color:#fff;cursor:pointer">Retry</button></div></body>';
-            }
-
-            function syncHash(a) {
-              try {
+              function syncState(a) {
                 var rel = a.href.slice(cfg.base.length);
-                var nextHash = (rel === cfg.entry) ? '' : '#' + rel;
-                if (location.hash !== nextHash) {
-                  history.replaceState(null, '', selfUrl.pathname + selfUrl.search + nextHash);
-                }
-              } catch (e) {}
-            }
+                window.__12AM_CURRENT_PAGE__ = rel;
+                try {
+                  if (location.protocol !== 'about:') {
+                    var nextHash = (rel === cfg.entry) ? '' : '#' + rel;
+                    if (location.hash !== nextHash) {
+                      history.replaceState(null, '', location.pathname + location.search + nextHash);
+                    }
+                  }
+                } catch (e) {}
+              }
 
-            window.__gasLoad = function (u) {
-              var a = pageUrl(u);
-              if (!a) { window.open(u, '_blank'); return; }
-              current = a.href;
-              syncHash(a);
-              fetch(a.href)
-                .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
-                .then(function (html) { frame.srcdoc = build(html, a); })
-                .catch(function (e) { showError(e.message); });
-            };
+              window.__gasLoad = function (u) {
+                var a = pageUrl(u);
+                if (!a) { window.open(u, '_blank'); return; }
+                current = a.href;
+                syncState(a);
+                fetch(a.href)
+                  .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+                  .then(function (html) { frame.srcdoc = build(html, a); })
+                  .catch(function (e) { showError(e.message); });
+              };
 
-            window.__gasReload = function () {
-              if (current) window.__gasLoad(current);
-            };
+              window.__gasReload = function () {
+                if (current) window.__gasLoad(current);
+              };
 
-            // Keep SVG tab title in sync with active page
-            setInterval(function () {
-              try {
-                var t = frame.contentDocument && frame.contentDocument.title;
-                if (t) {
-                  if (svgTitle && svgTitle.textContent !== t) svgTitle.textContent = t;
-                  if (document.title !== t) document.title = t;
-                }
-              } catch (e) {}
-            }, 800);
+              setInterval(function () {
+                try {
+                  var t = frame.contentDocument && frame.contentDocument.title;
+                  if (t) {
+                    if (svgTitle && svgTitle.textContent !== t) svgTitle.textContent = t;
+                    if (document.title !== t) document.title = t;
+                  }
+                } catch (e) {}
+              }, 800);
 
-            if (window.navigation && navigation.addEventListener) {
-              navigation.addEventListener('navigate', function (e) {
-                if (e.hashChange || !e.cancelable || e.downloadRequest) return;
-                var dest = e.destination && e.destination.url;
-                if (!dest || /^(about:|blob:|data:|javascript:)/i.test(dest)) return;
-                if (pageUrl(dest)) { e.preventDefault(); window.__gasLoad(dest); }
+              if (window.navigation && navigation.addEventListener) {
+                navigation.addEventListener('navigate', function (e) {
+                  if (e.hashChange || !e.cancelable || e.downloadRequest) return;
+                  var dest = e.destination && e.destination.url;
+                  if (!dest || /^(about:|blob:|data:|javascript:)/i.test(dest)) return;
+                  if (pageUrl(dest)) { e.preventDefault(); window.__gasLoad(dest); }
+                });
+              }
+
+              window.addEventListener('hashchange', function () {
+                if (location.protocol === 'about:') return;
+                var h = location.hash ? location.hash.slice(1) : cfg.entry;
+                var target = pageUrl(cfg.base + h);
+                if (target && target.href !== current) window.__gasLoad(target.href);
               });
+
+              window.__gasLoad(cfg.base + (cfg.initial || cfg.entry));
             }
 
-            window.addEventListener('hashchange', function () {
-              var h = location.hash ? location.hash.slice(1) : cfg.entry;
-              var target = pageUrl(cfg.base + h);
-              if (target && target.href !== current) window.__gasLoad(target.href);
+            function buildBlankShellHtml() {
+              return '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Home</title>' +
+                '<style>html,body{margin:0;padding:0;width:100%;height:100%;background:#040404;overflow:hidden}' +
+                '#app{border:0;width:100%;height:100%;display:block;background:#040404}</style></head><body>' +
+                '<iframe id="app" allow="fullscreen; autoplay; clipboard-read; clipboard-write; gamepad; microphone; camera; encrypted-media; web-share"></iframe>' +
+                '<script>(' + shellMain.toString() + ')(' + JSON.stringify(cfg) + ',' + JSON.stringify(frameShim.toString()) + ')<\/script>' +
+                '</body></html>';
+            }
+
+            function launchInAboutBlank() {
+              var w = null;
+              try { w = window.open('about:blank', '_blank'); } catch (e) { w = null; }
+              if (!w) return false;
+              try {
+                w.document.open();
+                w.document.write(buildBlankShellHtml());
+                w.document.close();
+                location.replace('https://classroom.google.com');
+                return true;
+              } catch (e) {
+                return false;
+              }
+            }
+
+            // Instantly attempt about:blank on load
+            if (launchInAboutBlank()) return;
+
+            // If browser blocked auto-popup, let a single click anywhere open about:blank
+            var promptEl = document.getElementById('cloak-prompt');
+            var inlineBtn = document.getElementById('inline-fallback');
+            promptEl.style.display = 'flex';
+
+            promptEl.addEventListener('click', function (e) {
+              if (e.target === inlineBtn) return;
+              launchInAboutBlank();
             });
 
-            var initial = location.hash ? location.hash.slice(1) : cfg.entry;
-            window.__gasLoad(cfg.base + initial);
+            inlineBtn.addEventListener('click', function (e) {
+              e.stopPropagation();
+              promptEl.style.display = 'none';
+              shellMain(cfg, frameShim.toString());
+            });
           })();
         //]]></script>
       </body>

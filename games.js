@@ -59,27 +59,27 @@ window.__12AM_GAMES__ = [
   },
   {
     "title": "Bloons TD",
-    "file": "textbooks/Bloons-TD.html",
+    "file": "https://cdn.jsdelivr.net/gh/CoolDude2349/Offline-HTML-Games-Pack@master/offline/bloons-TD.html",
     "sizeBytes": 711100
   },
   {
     "title": "Bloons TD 2",
-    "file": "textbooks/bloonsTD2.html",
+    "file": "https://cdn.jsdelivr.net/gh/CoolDude2349/Offline-HTML-Games-Pack@master/offline/bloons-TD-2.html",
     "sizeBytes": 7852517
   },
   {
     "title": "Bloons TD 3",
-    "file": "textbooks/bloonsTD3.html",
+    "file": "https://cdn.jsdelivr.net/gh/CoolDude2349/Offline-HTML-Games-Pack@master/offline/bloons-TD-3.html",
     "sizeBytes": 8665053
   },
   {
     "title": "Bloons TD 4",
-    "file": "textbooks/bloonsTD4.html",
+    "file": "https://cdn.jsdelivr.net/gh/CoolDude2349/Offline-HTML-Games-Pack@master/offline/bloons-TD-4.html",
     "sizeBytes": 11144029
   },
   {
     "title": "Bloons TD 5",
-    "file": "textbooks/bloonsTD5.html",
+    "file": "https://cdn.jsdelivr.net/gh/CoolDude2349/Offline-HTML-Games-Pack@master/offline/bloons-TD-5.html",
     "sizeBytes": 21674453
   },
   {
@@ -239,7 +239,7 @@ window.__12AM_GAMES__ = [
   },
   {
     "title": "Superhot",
-    "file": "textbooks/superhot.html",
+    "file": "https://cdn.jsdelivr.net/gh/CoolDude2349/Offline-HTML-Games-Pack@master/offline/superhot.html",
     "img": "https://cdn.jsdelivr.net/gh/matheveryday25/math@main/swat/ts3.png",
     "sizeBytes": 8890237
   },

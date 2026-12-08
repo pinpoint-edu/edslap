@@ -417,10 +417,15 @@ function prepareGameHtml(html, fileUrl) {
   html = html.replace(/<script[^>]*src=["']blob:https?:[^"']*["'][^>]*>\s*<\/script>/gi, '');
   html = html.replace(/<script[^>]*src=["'][^"']*(?:all\.js|settings\/js\/index\.js|\/vs\/gameloader-helper\.js|poki-sdk|imasdk\.googleapis\.com|tab-disguiser\.js)[^"']*["'][^>]*>\s*<\/script>/gi, '');
 
+  // Rewrite any hardcoded jsDelivr subdomain (e.g. blocked cdn.jsdelivr.net) to the active mirror
+  if (activeMirror && /jsdelivr\.net$/i.test(activeMirror)) {
+    html = html.replace(/https?:\/\/[a-z0-9-]+\.jsdelivr\.net(?=\/)/gi, activeMirror);
+  }
+
   // Guard single-file bundled games (e.g. PolyTrack) where rewriteURL(undefined) or new URL(u, "about:srcdoc") throws
   html = html.replace(/function\s+rewriteURL\s*\(\s*original\s*\)\s*\{/g, 'function rewriteURL(original) { if (typeof original !== "string") return original;');
   html = html.replace(/new\s+URL\s*\(\s*([^,)]+)\s*,\s*(?:window\.)?location\.href\s*\)/g, 'new URL($1, (document.baseURI && document.baseURI !== "about:srcdoc") ? document.baseURI : "https://localhost/")');
-  html = html.replace(/(publicPath\s*:\s*)(["'])[^"']*ruffle\/?\2/gi, `$1"${ruffleBase}"`);
+  html = html.replace(/(publicPath\s*:\s*)(?:[a-zA-Z0-9_$.]+\s*\+\s*)?(["'])[^"']*ruffle\/?\2/gi, `$1"${ruffleBase}"`);
 
   // Rewrite Ruffle scripts to self-hosted /textbooks/ruffle/ruffle.js (avoids broken 404 chunks on GitHub Pages)
   html = html.replace(/<script[^>]*src=["'](?:[^"']*\/)?ruffle\/ruffle\.js(?:[?#][^"']*)?["'][^>]*>\s*<\/script>/gi, `<script src="${ruffleScriptSrc}"><\/script>`);

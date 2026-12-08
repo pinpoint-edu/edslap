@@ -69,9 +69,11 @@
         let href = (window.location.href || '').toLowerCase();
         if (path === 'srcdoc' || href === 'about:srcdoc') {
             try {
+                const parentPage = (window.parent && window.parent.__12AM_CURRENT_PAGE__ || '').replace(/^\/+/, '').toLowerCase();
                 const parentHash = (window.parent && window.parent.location && window.parent.location.hash || '').replace(/^#/, '').toLowerCase();
-                if (parentHash) {
-                    path = '/' + parentHash.split(/[?#]/)[0];
+                const effective = parentPage || parentHash;
+                if (effective) {
+                    path = '/' + effective.split(/[?#]/)[0];
                     href = path;
                 } else if (document.getElementById('settings-sidebar')) {
                     return 'settings';
